@@ -25,15 +25,15 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-qr\/NZ6tE7BcBqrqZTZGU85wLSkqgQ2BrUfda\/MLPIvg=",
+      "hash": "sha256-5M0myzbRahNzF7otBupYKeP249pY2RvdBzNaFhNaRGY=",
       "url": "_framework\/blazor.boot.json"
     },
     {
-      "hash": "sha256-W3\/BVPIbicBTfbafTbz1f0DDaIlsKci6ZDH6TiL6hUo=",
+      "hash": "sha256-IWTcr2\/S4feZlC0m9Ggh6cXf0+LqwfxUg2jRLb0DxI8=",
       "url": "_framework\/GymApp.Core.wasm"
     },
     {
-      "hash": "sha256-lSKbU6HcFthRUUugtWZHRBIM8vIX3JW7py2zm7pwhUM=",
+      "hash": "sha256-+ej13MlNqIUjNevz+NNAOpTH8VdEMv2VD+mjZ+GG2pw=",
       "url": "_framework\/GymApp.Web.wasm"
     },
     {
@@ -41,7 +41,7 @@
       "url": "_framework\/Microsoft.AspNetCore.Components.wasm"
     },
     {
-      "hash": "sha256-k30Wm9N+TY4Cgrq+M7dCMI8OCIGAyIG46CdDOHmjrag=",
+      "hash": "sha256-cPvQlaqXbaaE98BICOuYkOE3qpIjQTMaugTbsDCBTsM=",
       "url": "_framework\/Microsoft.AspNetCore.Components.Web.wasm"
     },
     {
@@ -109,7 +109,7 @@
       "url": "_framework\/System.Console.wasm"
     },
     {
-      "hash": "sha256-VGpUWtoxFpnNL8VIwFARndWQjSVNMGjhmLsKn9dJOPQ=",
+      "hash": "sha256-elNzBuF7ZmBhFb\/sQkw+C5Oa\/OA6d97WNdeW5sH9jgw=",
       "url": "_framework\/System.Linq.wasm"
     },
     {
@@ -117,7 +117,7 @@
       "url": "_framework\/System.Memory.wasm"
     },
     {
-      "hash": "sha256-BQBv4ugJqXXhYAvnHLRBbhXyMjth86nZA40eBDYvxhU=",
+      "hash": "sha256-9Iy3n5qrZWJYbC0co2CsHh0Oddu2zWb0+o70eJ6Ci3Q=",
       "url": "_framework\/System.Private.CoreLib.wasm"
     },
     {
@@ -129,7 +129,7 @@
       "url": "_framework\/System.Runtime.InteropServices.JavaScript.wasm"
     },
     {
-      "hash": "sha256-gatvUcjA24QfYI3TxN0Xpmz6zQ0V6vB2Q9HAh+BUSyw=",
+      "hash": "sha256-\/tACYgv2ETGqWGy+W4uLJVcR+RBJZ7HFaTKTmTNM0d0=",
       "url": "_framework\/System.Runtime.wasm"
     },
     {
@@ -149,7 +149,7 @@
       "url": "apple-touch-icon.png"
     },
     {
-      "hash": "sha256-woveA\/v+tXDV6Z89skPdpxFe1MF1uwNejcg2XCmTwdE=",
+      "hash": "sha256-s0ijPXPzPSNidOY9NxFNjsBMbNXLSUSqnP6wRDNjLsw=",
       "url": "css\/app.css"
     },
     {
@@ -1977,7 +1977,7 @@
       "url": "index.html"
     },
     {
-      "hash": "sha256-zNFTh1iYqF6Rk1GZX65PAz3a7zgsWgzug2kx3470xnI=",
+      "hash": "sha256-BnRnObhwnexmtYVd2+v7gg0WJ8f6LyagjGRjwqHWM6M=",
       "url": "js\/gym.js"
     },
     {
@@ -1985,5 +1985,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "tID2RoUE"
+  "version": "NbNdEeYF"
 };

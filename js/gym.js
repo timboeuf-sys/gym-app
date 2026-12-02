@@ -163,7 +163,7 @@ window.gym = (function () {
 
     // ---- Sonstiges
     let dotnetRef = null;
-    function register(ref) { dotnetRef = ref; initGestures(); initTabbar(); setTimeout(heal, 300); setTimeout(heal, 1500); if (updatePending) notifyUpdate(); }
+    function register(ref) { dotnetRef = ref; initGestures(); initTabbar(); initLive(); setTimeout(heal, 300); setTimeout(heal, 1500); if (updatePending) notifyUpdate(); }
 
     // ---- iOS-Fehler bei Home-Bildschirm-Apps (beide kosten genau die Höhe der Statusleiste):
     // 1. Kaltstart: mit height:100% bekommt die App zu wenig Höhe, darunter zeichnet WebKit nichts.
@@ -218,6 +218,123 @@ window.gym = (function () {
     let gesturesReady = false;
     // ---- Tab-Leiste wie iOS: Tippen = Linse springt rüber; halten oder auf dem aktiven Tab ziehen
     //      = Linse hebt ab und folgt dem Finger, Loslassen wählt den Tab darunter
+    // ---- Vibration wie bei einer App: iOS (ab 18) vibriert beim Umschalten eines Schalters
+    //      <input type=checkbox switch>. Muss in einer Nutzeraktion (Tippen) passieren.
+    function haptic() {
+        try {
+            if (navigator.vibrate && !/iPhone|iPad|iPod/.test(navigator.userAgent)) { navigator.vibrate(12); return; }
+            const label = document.createElement('label');
+            label.ariaHidden = 'true';
+            label.style.display = 'none';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.setAttribute('switch', '');
+            label.appendChild(input);
+            document.head.appendChild(label);
+            label.click();
+            document.head.removeChild(label);
+        } catch { }
+    }
+
+    // ---- Training: Satz abhaken vibriert, Feld antippen markiert den Inhalt (Tippen ersetzt die Zahl),
+    //      Satz nach links wischen = Löschen, Kopfzeile zeigt beim Scrollen die Dauer
+    function initLive() {
+        if (initLive.done) return;
+        initLive.done = true;
+        document.addEventListener('click', e => {
+            const t = e.target.closest ? e.target.closest('.check, .tabbar .tab, .pk-main, .swipe-del') : null;
+            if (t) haptic();
+        }, true);
+        document.addEventListener('focusin', e => {
+            const el = e.target;
+            if (!(el instanceof HTMLInputElement) || !el.classList.contains('cell')) return;
+            const sel = () => { try { el.setSelectionRange(0, el.value.length); } catch { el.select(); } };
+            sel(); setTimeout(sel, 0); setTimeout(sel, 60);
+        });
+        // erster Antipper legt bei iOS sonst den Cursor ans Ende und hebt die Markierung auf
+        document.addEventListener('mouseup', e => {
+            const el = e.target;
+            if (el instanceof HTMLInputElement && el.classList.contains('cell') && el._selOnce !== true) { e.preventDefault(); el._selOnce = true; }
+        }, true);
+        document.addEventListener('focusout', e => { if (e.target instanceof HTMLInputElement) e.target._selOnce = false; });
+
+        // Wischen zum Löschen
+        let sw = null, suppress = false;
+        const DEL = 92;
+        const closeOpen = (except) => document.querySelectorAll('.swipe.open').forEach(x => { if (x !== except) { x.classList.remove('open'); x.style.setProperty('--sx', '0px'); } });
+        document.addEventListener('pointerdown', e => {
+            const row = e.target.closest ? e.target.closest('.swipe') : null;
+            if (!row || e.target.closest('.swipe-del')) { if (!row) closeOpen(null); return; }
+            closeOpen(row);
+            sw = { row, x0: e.clientX, y0: e.clientY, base: row.classList.contains('open') ? -DEL : 0, dx: 0, active: false, id: e.pointerId };
+        }, true);
+        document.addEventListener('pointermove', e => {
+            if (!sw || e.pointerId !== sw.id) return;
+            const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+            if (!sw.active) {
+                if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+                if (Math.abs(dx) < 10) return;
+                sw.active = true; sw.row.classList.add('dragging');
+                if (document.activeElement && sw.row.contains(document.activeElement)) document.activeElement.blur();
+            }
+            const w = sw.row.offsetWidth;
+            let x = Math.min(0, sw.base + dx);
+            if (x < -w) x = -w;
+            sw.dx = x;
+            sw.row.style.setProperty('--sx', x.toFixed(1) + 'px');
+            sw.row.classList.toggle('armed', x < -w * 0.5);
+            if (e.cancelable) e.preventDefault();
+        }, { capture: true, passive: false });
+        const end = () => {
+            if (!sw) return;
+            const s = sw; sw = null;
+            if (!s.active) return;
+            suppress = true; setTimeout(() => { suppress = false; }, 350);
+            s.row.classList.remove('dragging');
+            const w = s.row.offsetWidth;
+            if (s.dx < -w * 0.5) {
+                haptic();
+                s.row.classList.add('removing');
+                s.row.style.setProperty('--sx', -w + 'px');
+                setTimeout(() => { const b = s.row.querySelector('.swipe-del'); s.row.classList.remove('armed'); if (b) b.click(); }, 210);
+            } else if (s.dx < -DEL * 0.55) {
+                s.row.classList.add('open'); s.row.classList.remove('armed'); s.row.style.setProperty('--sx', -DEL + 'px');
+            } else {
+                s.row.classList.remove('open', 'armed'); s.row.style.setProperty('--sx', '0px');
+            }
+        };
+        document.addEventListener('pointerup', end, true);
+        document.addEventListener('pointercancel', end, true);
+        document.addEventListener('click', e => {
+            if (suppress && e.target.closest && e.target.closest('.swipe') && !e.target.closest('.swipe-del')) { e.stopPropagation(); e.preventDefault(); }
+        }, true);
+
+        // Kopfzeile: nach dem Hochscrollen der Kennzahlen steht oben die Dauer (wie Hevy)
+        document.addEventListener('scroll', e => {
+            const host = e.target;
+            if (!(host instanceof HTMLElement)) return;
+            const head = host.querySelector && host.querySelector(':scope .live-head');
+            if (head) head.classList.toggle('scrolled', host.scrollTop > 64);
+        }, true);
+    }
+    // Eigenes Übungsbild: quadratisch mittig zuschneiden und als JPEG verkleinern
+    function resizeImage(dataUrl, size) {
+        return new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const c = document.createElement('canvas'); c.width = c.height = size;
+                    const g = c.getContext('2d');
+                    const s = Math.min(img.naturalWidth, img.naturalHeight);
+                    g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+                    g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+                    resolve(c.toDataURL('image/jpeg', 0.82));
+                } catch { resolve(''); }
+            };
+            img.onerror = () => resolve('');
+            img.src = dataUrl;
+        });
+    }
     function initTabbar() {
         if (initTabbar.done) return;
         initTabbar.done = true;
@@ -258,6 +375,7 @@ window.gym = (function () {
             bar.style.setProperty('--ti', target);                       // sofort Zielplatz, Rest federt
             bar.style.setProperty('--dx', '0px');
             clearTimeout(bar._landT); bar._landT = setTimeout(() => bar.classList.remove('landing'), 600);
+            if (target !== from) haptic();
             if (target !== from && dotnetRef) dotnetRef.invokeMethodAsync('TabDrop', target).catch(() => { });
         };
         document.addEventListener('pointerdown', e => {
@@ -481,5 +599,5 @@ window.gym = (function () {
         });
     }
     return { idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
-        register, isStandalone, isIos, fixViewport, viewportInfo, segPill, chartScrub, scrollTopSmooth, scrollTop, scrollBottom, getScroll, setScroll, setTheme, focus, blurActive, watchUpdates, applyUpdate, swapVersion, checkUpdate };
+        register, isStandalone, isIos, fixViewport, viewportInfo, segPill, chartScrub, scrollTopSmooth, scrollTop, scrollBottom, getScroll, setScroll, setTheme, focus, blurActive, watchUpdates, applyUpdate, swapVersion, checkUpdate, haptic, resizeImage };
 })();
