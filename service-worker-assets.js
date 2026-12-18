@@ -25,15 +25,15 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-OhfLV6LG1bBReD4zPpC7JErd6gCVmTYDsEhBSM5+zAA=",
+      "hash": "sha256-RzXAvbZfnvJZMdwwUEJSp+YmIuwzyfzlDnOvnx4uXRs=",
       "url": "_framework\/blazor.boot.json"
     },
     {
-      "hash": "sha256-ILP7JxpQxL1pUlY+7yUVQldaIHykmDswKiBap53d8u0=",
+      "hash": "sha256-K4UzO9NNtjNwEOx\/j8u6mkO1k8126NuMoAVx14AoPdo=",
       "url": "_framework\/GymApp.Core.wasm"
     },
     {
-      "hash": "sha256-zk+GkPQfHBzr5yQQTLRtGOAfnM64rYjaeJxTL8F04HI=",
+      "hash": "sha256-8v891GuQplnS69zexjw32Vn6l\/ZHzN1qGbjkE5rQyZg=",
       "url": "_framework\/GymApp.Web.wasm"
     },
     {
@@ -1989,5 +1989,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "wpImlfHt"
+  "version": "A52a1IFh"
 };
