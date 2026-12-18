@@ -54,9 +54,18 @@ a { color: var(--accent); }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border-radius: 26px; color: var(--text); font-size: 11.5px; font-weight: 600; letter-spacing: -.1px; -webkit-touch-callout: none; }
 .tab.on { color: var(--accent); }
 
-.mini-live { display: flex; align-items: center; gap: 10px; background: var(--accent); color: var(--on-accent); padding: 12px 18px; font-weight: 650; border-radius: 26px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
-.mini-live .grow { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.mini-live .clock { font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 800; }
+.mini-live { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 40px; background: rgba(28,28,30,.88); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.ml-circ { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--text); }
+.ml-circ.danger { color: #ff453a; }
+.ml-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 2px 4px; }
+.ml-top { display: flex; align-items: center; gap: 7px; font-size: 17px; white-space: nowrap; }
+.ml-top b { font-weight: 700; }
+.ml-top .num { font-weight: 500; font-variant-numeric: tabular-nums; }
+.ml-dot { width: 10px; height: 10px; border-radius: 50%; background: #34c759; box-shadow: 0 0 0 3px rgba(52,199,89,.18); flex: none; }
+.ml-dot.paused { background: #ff9f0a; box-shadow: 0 0 0 3px rgba(255,159,10,.18); }
+.ml-sub { color: var(--muted); font-size: 15px; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+[data-theme=light] .mini-live { background: rgba(255,255,255,.9); border-color: rgba(0,0,0,.08); }
+[data-theme=light] .ml-circ { background: rgba(0,0,0,.06); }
 .restbar { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .restbar .top { display: flex; align-items: center; gap: 10px; }
 .restbar .time { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 72px; }
@@ -441,8 +450,9 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 .grabber { cursor: grab; }
 
 /* Antippen: Buttons federn leicht */
-.btn, .chip, .dash-tile, .mini-live, .ibtn, .check, .post-acts .ibtn { transition: transform .22s cubic-bezier(.3,1.7,.5,1), background-color .25s, color .25s, opacity .15s; }
-.btn:active, .chip:active, .dash-tile:active, .mini-live:active { transform: scale(.96); opacity: .9; }
+.btn, .chip, .dash-tile, .ml-circ, .ml-mid, .ibtn, .check, .post-acts .ibtn { transition: transform .22s cubic-bezier(.3,1.7,.5,1), background-color .25s, color .25s, opacity .15s; }
+.btn:active, .chip:active, .dash-tile:active, .ml-mid:active { transform: scale(.96); opacity: .9; }
+.ml-circ:active { transform: scale(.88); }
 .ibtn:active { transform: scale(.86); }
 .check:active { transform: scale(.82); }
 .set-r { transition: background-color .3s ease; }
@@ -519,3 +529,47 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 .abs-ico { width: 42px; height: 42px; border-radius: 50%; background: rgba(245,158,11,.18); display: flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
 .chips.wrap { flex-wrap: wrap; }
 .exart.photo { object-fit: cover; background: #fff; }
+
+/* ---------- 1.7: Übungsseite wie Hevy ---------- */
+.top-fixed { position: sticky; top: 0; z-index: 6; margin: calc(-1 * (var(--safe-top) + 14px)) -16px 14px; padding: calc(var(--safe-top) + 14px) 16px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top-fixed .ph { margin-bottom: 4px; }
+.utabs { display: flex; gap: 4px; }
+.utabs button { position: relative; flex: 1 1 auto; padding: 10px 4px 12px; font-size: 15px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color .2s; }
+.utabs button.on { color: var(--accent); }
+.utabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 2px; background: var(--accent); animation: tabLine .28s cubic-bezier(.2,.9,.3,1); }
+@keyframes tabLine { from { transform: scaleX(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.ex-hero { position: relative; }
+.hero-cam { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; overflow: hidden; cursor: pointer; }
+.hero-cam input { position: absolute; inset: 0; opacity: 0; }
+.ex-name { font-size: 21px; font-weight: 700; margin: 2px 2px 4px; }
+.ex-muscles { color: var(--muted); font-size: 14.5px; margin: 0 2px; line-height: 1.5; }
+.ex-muscles b { color: var(--text); font-weight: 600; }
+.help-btn { width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); color: var(--muted); font-weight: 800; font-size: 14px; }
+.pr-cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.pr-cards::-webkit-scrollbar { display: none; }
+.pr-card { flex: 0 0 calc(100% - 26px); scroll-snap-align: start; scroll-margin-left: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px 4px; }
+.pr-title { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+.pr-title .trophy { font-size: 20px; }
+.pr-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0; font-size: 15.5px; }
+.pr-row + .pr-row { border-top: 1px solid var(--line); }
+.pr-row b { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.collapse-head { width: 100%; text-align: left; }
+.chev { display: grid; place-items: center; color: var(--muted); transition: transform .25s; }
+.chev.open { transform: rotate(180deg); }
+.rep-table { margin: 0 2px; }
+.rt-head, .rt-row { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 8px; }
+.rt-head { font-weight: 700; font-size: 14.5px; padding: 4px 0 8px; }
+.rt-row { width: 100%; text-align: left; padding: 13px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.rt-row span:first-child { padding-left: 12px; }
+.howto { margin: 12px 0 0; padding-left: 24px; line-height: 1.5; font-size: 15.5px; }
+.howto li { margin: 0 0 10px; padding-left: 4px; }
+
+/* ---------- 1.7: Training-Seite wie Hevy ---------- */
+.start-empty { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); font-size: 17px; font-weight: 600; text-align: left; }
+.start-empty:active { transform: scale(.98); }
+.rt-btn { justify-content: center; font-size: 16px; padding-top: 14px; padding-bottom: 14px; }
+.rt-start { margin-top: 12px; }
+.folder-head .tri { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid currentColor; transition: transform .2s; flex: none; }
+.folder-head .tri.closed { transform: rotate(-90deg); }
+.folder-head { color: var(--muted); font-weight: 600; }
+.restbar .rb-again { padding-left: 12px; padding-right: 12px; }
