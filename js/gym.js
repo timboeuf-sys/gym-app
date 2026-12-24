@@ -643,6 +643,60 @@ window.gym = (function () {
             setTimeout(go, 1500);
         });
     }
-    return { idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
+    // ---- Online-Backup: Dateien im eigenen (privaten) GitHub-Repository lesen und schreiben
+    const GH = 'https://api.github.com';
+    const ghHeaders = (token, accept) => ({ 'Authorization': 'Bearer ' + token, 'Accept': accept || 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+    const ghUrl = (repo, path) => `${GH}/repos/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+    function b64utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
+    }
+    async function ghMsg(r) { try { const j = await r.json(); return j.message || ''; } catch (_) { return ''; } }
+    async function ghSha(repo, token, path) {
+        const r = await fetch(ghUrl(repo, path), { headers: ghHeaders(token, 'application/vnd.github.object+json'), cache: 'no-store' });
+        if (r.status === 404) return null;
+        if (!r.ok) { const e = new Error(await ghMsg(r) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+        const j = await r.json();
+        return j.sha || null;
+    }
+    /** Repo prüfen: gibt es das, ist es privat? */
+    async function ghCheck(repo, token) {
+        try {
+            const r = await fetch(`${GH}/repos/${repo}`, { headers: ghHeaders(token), cache: 'no-store' });
+            if (!r.ok) return JSON.stringify({ ok: false, status: r.status, error: await ghMsg(r) });
+            const j = await r.json();
+            return JSON.stringify({ ok: true, private: !!j.private, name: j.full_name || repo });
+        } catch (e) { return JSON.stringify({ ok: false, status: 0, error: String(e && e.message || e) }); }
+    }
+    /** Datei anlegen oder ersetzen. Fehlt der Stand (sha) oder ist er veraltet, wird er geholt und einmal neu versucht. */
+    async function ghPut(repo, token, path, text, message, sha) {
+        try {
+            let s = sha || null;
+            const content = b64utf8(text);
+            for (let attempt = 0; attempt < 2; attempt++) {
+                const body = { message, content };
+                if (s) body.sha = s;
+                const r = await fetch(ghUrl(repo, path), { method: 'PUT', headers: { ...ghHeaders(token), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                if (r.ok) { const j = await r.json(); return JSON.stringify({ ok: true, sha: (j.content && j.content.sha) || '' }); }
+                if ((r.status === 409 || r.status === 422) && attempt === 0) { s = await ghSha(repo, token, path); continue; }
+                return JSON.stringify({ ok: false, status: r.status, error: await ghMsg(r) });
+            }
+            return JSON.stringify({ ok: false, status: 409, error: 'Konflikt' });
+        } catch (e) { return JSON.stringify({ ok: false, status: e && e.status || 0, error: String(e && e.message || e) }); }
+    }
+    /** Datei als Text lesen. */
+    async function ghGet(repo, token, path) {
+        try {
+            const r = await fetch(ghUrl(repo, path), { headers: ghHeaders(token, 'application/vnd.github.raw+json'), cache: 'no-store' });
+            if (!r.ok) return JSON.stringify({ ok: false, status: r.status, error: await ghMsg(r) });
+            return JSON.stringify({ ok: true, text: await r.text() });
+        } catch (e) { return JSON.stringify({ ok: false, status: 0, error: String(e && e.message || e) }); }
+    }
+    const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
+    const lsSet = (k, v) => { try { if (v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) { } };
+
+    return { ghCheck, ghPut, ghGet, lsGet, lsSet, idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
         register, isStandalone, isIos, fixViewport, viewportInfo, segPill, chartScrub, scrollTopSmooth, scrollTop, scrollBottom, getScroll, setScroll, setTheme, focus, blurActive, watchUpdates, applyUpdate, swapVersion, checkUpdate, haptic, resizeImage };
 })();

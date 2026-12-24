@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "GymApp.Web",
   "resources": {
-    "hash": "sha256-BRcWF8hCx2JdpWOpUVPGUSsKK/82QiJVglq1ukO8DD8=",
+    "hash": "sha256-lFAfD4rx6F2xehn5P8ZfAp7t9sdOpzZVUs51gaCSzkI=",
     "jsModuleNative": {
       "dotnet.native.8.0.34.cism9v9sh3.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
@@ -16,8 +16,8 @@
     },
     "assembly": {
       "GymApp.Core.wasm": "sha256-K4UzO9NNtjNwEOx/j8u6mkO1k8126NuMoAVx14AoPdo=",
-      "GymApp.Web.wasm": "sha256-bl5RXIK4XjP42bw4Lvh8pjeE6YN/cjjSbFmRhYWk3pA=",
-      "Microsoft.AspNetCore.Components.wasm": "sha256-rQlGohHQ82uo6B9O+Jqs4uiJ9LpQuAlyB3MRRn9le14=",
+      "GymApp.Web.wasm": "sha256-2fuJAvpI4Bm8W0f1cYkIKXZFyFJbetbQQ0TliYq3Hmw=",
+      "Microsoft.AspNetCore.Components.wasm": "sha256-Vic65foxDIglyh24ytLiV2M7gwPW4bObcJrWnDa+dZA=",
       "Microsoft.AspNetCore.Components.Web.wasm": "sha256-cPvQlaqXbaaE98BICOuYkOE3qpIjQTMaugTbsDCBTsM=",
       "Microsoft.AspNetCore.Components.WebAssembly.wasm": "sha256-pd6/Lab1xOxLQQWO4updpXqTd+e186uCNMy3S3wIcs8=",
       "Microsoft.Extensions.Configuration.Abstractions.wasm": "sha256-87sn2TYqgdZ95sXmavjKEzoEfMgHnYQ9LOvnMX+aZcI=",
@@ -37,10 +37,11 @@
       "System.Console.wasm": "sha256-167AB9dzi/yec1AzShxDnVd9qN3JBvlkrt6K33gGf+s=",
       "System.Linq.wasm": "sha256-Hv3eCaH3bPK//YBCGr9PzpGzlGFfNlIWbl8Nwe/TYqA=",
       "System.Memory.wasm": "sha256-92aWAkGnr4nRopo5/HLitwH+n7zEseZH+Rx6jp7XED0=",
-      "System.Private.CoreLib.wasm": "sha256-QXgeIvZ5ZbpdZ6uAwj52fLAQrYGRbvVm2fe4CLi0qp4=",
+      "System.Private.CoreLib.wasm": "sha256-stHgW6qaVw8KzW2RkDmpgi9ojxa9mGk/+6l7PmpZyz8=",
       "System.Private.Uri.wasm": "sha256-UJta+xQYPVHMVevmanxgSPsJBeecEr8v5m9t0MCl4bo=",
       "System.Runtime.InteropServices.JavaScript.wasm": "sha256-cneN9mZ8BMTFRgM0CINbgAhbHAL25fNxQqgHQFbYB6g=",
-      "System.Runtime.wasm": "sha256-/tACYgv2ETGqWGy+W4uLJVcR+RBJZ7HFaTKTmTNM0d0=",
+      "System.Runtime.wasm": "sha256-rlYs92QPYtLX+gA/cGRCLC8KaiY3sqljSVdteeDupQY=",
+      "System.Security.Cryptography.wasm": "sha256-NpRz55nSuVhejQhUw7QvsEQES3rDtG1H7SV5koDKdaE=",
       "System.Text.Encodings.Web.wasm": "sha256-Zni6X1M2zWM+mNdbvpCwx6gDF+rWB+RquA4SIRpJ5+A=",
       "System.Text.Json.wasm": "sha256-YPL9kz2h/SOr+ig4Ryt1Qk3K32paCFQ8/wRXcy5u/Fk=",
       "System.Text.RegularExpressions.wasm": "sha256-Gazd1gib0Nt0UgBkPpYV5L2M/zdb26kcr5BXLTYgrnc=",

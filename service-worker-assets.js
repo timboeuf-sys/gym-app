@@ -25,7 +25,7 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-jrynYOpScsGQNnnbaTCVpI\/QCkaVciPZN3Rh1WJiAug=",
+      "hash": "sha256-WY0MS6l37yIf+5H2vm1NFeIVAVfJkngzEm67IGd8dPU=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -33,11 +33,11 @@
       "url": "_framework\/GymApp.Core.wasm"
     },
     {
-      "hash": "sha256-bl5RXIK4XjP42bw4Lvh8pjeE6YN\/cjjSbFmRhYWk3pA=",
+      "hash": "sha256-2fuJAvpI4Bm8W0f1cYkIKXZFyFJbetbQQ0TliYq3Hmw=",
       "url": "_framework\/GymApp.Web.wasm"
     },
     {
-      "hash": "sha256-rQlGohHQ82uo6B9O+Jqs4uiJ9LpQuAlyB3MRRn9le14=",
+      "hash": "sha256-Vic65foxDIglyh24ytLiV2M7gwPW4bObcJrWnDa+dZA=",
       "url": "_framework\/Microsoft.AspNetCore.Components.wasm"
     },
     {
@@ -117,7 +117,7 @@
       "url": "_framework\/System.Memory.wasm"
     },
     {
-      "hash": "sha256-QXgeIvZ5ZbpdZ6uAwj52fLAQrYGRbvVm2fe4CLi0qp4=",
+      "hash": "sha256-stHgW6qaVw8KzW2RkDmpgi9ojxa9mGk\/+6l7PmpZyz8=",
       "url": "_framework\/System.Private.CoreLib.wasm"
     },
     {
@@ -129,8 +129,12 @@
       "url": "_framework\/System.Runtime.InteropServices.JavaScript.wasm"
     },
     {
-      "hash": "sha256-\/tACYgv2ETGqWGy+W4uLJVcR+RBJZ7HFaTKTmTNM0d0=",
+      "hash": "sha256-rlYs92QPYtLX+gA\/cGRCLC8KaiY3sqljSVdteeDupQY=",
       "url": "_framework\/System.Runtime.wasm"
+    },
+    {
+      "hash": "sha256-NpRz55nSuVhejQhUw7QvsEQES3rDtG1H7SV5koDKdaE=",
+      "url": "_framework\/System.Security.Cryptography.wasm"
     },
     {
       "hash": "sha256-Zni6X1M2zWM+mNdbvpCwx6gDF+rWB+RquA4SIRpJ5+A=",
@@ -1981,7 +1985,7 @@
       "url": "index.html"
     },
     {
-      "hash": "sha256-QORJyDOTGuHXez\/504BCci\/Jl4wbDTEaLk\/ndYcXa\/I=",
+      "hash": "sha256-GD+2sJs668vDkJmQvfDl1SgCJlZm6PlCu2De35D0R0k=",
       "url": "js\/gym.js"
     },
     {
@@ -1989,5 +1993,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "FMJXqxGS"
+  "version": "rCGWxk7\/"
 };
