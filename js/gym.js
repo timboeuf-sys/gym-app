@@ -126,6 +126,85 @@ window.gym = (function () {
         catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }
         try { await navigator.clipboard.writeText(text); return 'copied'; } catch (e) { return 'failed'; }
     }
+    // ---- Jahresrückblick: Zahlen hochzählen und Übersicht als Bild teilen
+    function innerWidthPx() { return window.innerWidth || 390; }
+    function countUp(sel) {
+        const root = document.querySelector(sel);
+        if (!root) return;
+        root.querySelectorAll('[data-count]').forEach(el => {
+            const target = parseFloat(el.dataset.count) || 0, dec = parseInt(el.dataset.dec || '0', 10);
+            const fmt = v => v.toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+            if (target <= 0) { el.textContent = fmt(target); return; }
+            const t0 = performance.now() + 250, dur = Math.min(1600, 700 + target * 2);
+            el.textContent = fmt(0);
+            const step = now => {
+                const p = Math.min(1, Math.max(0, (now - t0) / dur));
+                const e = 1 - Math.pow(1 - p, 3);
+                el.textContent = fmt(dec ? target * e : Math.round(target * e));
+                if (p < 1 && el.isConnected) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        });
+    }
+    function loadImg(src) {
+        return new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+    }
+    async function shareReviewImage(d) {
+        try {
+            const W = 1080, H = 1920, c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const g = c.getContext('2d');
+            const bg = g.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, '#1d4ed8'); bg.addColorStop(.55, '#3b82f6'); bg.addColorStop(1, '#7c3aed');
+            g.fillStyle = bg; g.fillRect(0, 0, W, H);
+            g.globalAlpha = .12; g.fillStyle = '#fff';
+            g.beginPath(); g.arc(W * .9, H * .12, 360, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(W * .05, H * .9, 300, 0, Math.PI * 2); g.fill();
+            g.globalAlpha = 1;
+            const font = (w, s) => `${w} ${s}px -apple-system, "SF Pro Display", "Segoe UI", Roboto, sans-serif`;
+            g.fillStyle = 'rgba(255,255,255,.85)'; g.font = font(800, 40); g.textAlign = 'left';
+            g.fillText('RÜCKBLICK ' + d.year, 90, 190);
+            // Avatar + Name
+            const av = await loadImg(d.avatar);
+            const cx = 90 + 80, cy = 330;
+            g.save(); g.beginPath(); g.arc(cx, cy, 80, 0, Math.PI * 2); g.closePath();
+            g.fillStyle = 'rgba(255,255,255,.25)'; g.fill(); g.clip();
+            if (av) { const s = Math.max(160 / av.width, 160 / av.height); g.drawImage(av, cx - av.width * s / 2, cy - av.height * s / 2, av.width * s, av.height * s); }
+            else { g.fillStyle = '#fff'; g.font = font(800, 80); g.textAlign = 'center'; g.fillText((d.name || 'I').charAt(0).toUpperCase(), cx, cy + 28); }
+            g.restore();
+            g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = font(800, 64);
+            g.fillText(d.name || 'Mein Jahr', 300, 350);
+            g.font = font(800, 92);
+            g.fillText('Deine Übersicht', 90, 560);
+            g.fillText('für ' + d.year, 90, 665);
+            // Kacheln
+            const rows = d.rows || [];
+            let y = 760; const gap = 30, cw = (W - 180 - gap) / 2, ch = 190;
+            rows.forEach((r, i) => {
+                const wide = i === rows.length - 1 && rows.length % 2 === 1;
+                const col = wide ? 0 : i % 2, x = 90 + col * (cw + gap), w = wide ? W - 180 : cw;
+                if (!wide && col === 0 && i > 0) y += ch + gap;
+                if (wide && i > 0) y += ch + gap;
+                g.fillStyle = 'rgba(255,255,255,.16)';
+                const rr = 36; g.beginPath(); g.moveTo(x + rr, y); g.arcTo(x + w, y, x + w, y + ch, rr); g.arcTo(x + w, y + ch, x, y + ch, rr); g.arcTo(x, y + ch, x, y, rr); g.arcTo(x, y, x + w, y, rr); g.fill();
+                g.fillStyle = '#fff'; g.font = font(800, 76); g.fillText(r[1], x + 40, y + 100);
+                g.fillStyle = 'rgba(255,255,255,.8)'; g.font = font(600, 36); g.fillText(r[0], x + 40, y + 155);
+            });
+            g.fillStyle = 'rgba(255,255,255,.7)'; g.font = font(600, 34); g.textAlign = 'center';
+            g.fillText('Gym-App · ' + d.year, W / 2, H - 90);
+            const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+            if (!blob) return 'failed';
+            const name = 'rueckblick-' + d.year + '.png';
+            const file = new File([blob], name, { type: 'image/png' });
+            try {
+                if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return 'shared'; }
+            } catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+            setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+            return 'downloaded';
+        } catch (e) { return 'failed'; }
+    }
     async function copyText(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; }
     }
@@ -212,6 +291,29 @@ window.gym = (function () {
     addEventListener('load', () => { healSoon(50); setTimeout(heal, 700); setTimeout(heal, 2000); });
     document.addEventListener('focusout', () => healSoon(160));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) healSoon(120); });
+
+    // ---- Nach dem App-Wechsel: iOS verwirft manchmal Grafik-Ebenen, dann bleiben Flächen schwarz.
+    //      Beim Zurückkommen kurz in Hintergrundfarbe abdecken und alles neu zeichnen lassen.
+    let hiddenAt = 0;
+    function repaintAll() {
+        const app = document.querySelector('.app');
+        if (!app) return;
+        let cov = document.getElementById('resume-cover');
+        if (!cov) { cov = document.createElement('div'); cov.id = 'resume-cover'; document.body.appendChild(cov); }
+        cov.className = 'on';
+        const page = document.getElementById('page'); const y = page ? page.scrollTop : 0;
+        requestAnimationFrame(() => {
+            app.style.display = 'none'; void app.offsetHeight; app.style.display = '';
+            if (page) page.scrollTop = y;
+            document.querySelectorAll('.tabbar, .mini-live, .restbar').forEach(el => { el.style.transform = 'translateZ(0)'; void el.offsetHeight; el.style.transform = ''; });
+            setTimeout(() => { cov.className = 'off'; }, 140);
+        });
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 700) repaintAll();
+    });
+    addEventListener('pageshow', e => { if (e.persisted) repaintAll(); });
     if (window.visualViewport) visualViewport.addEventListener('resize', () => healSoon(160));
 
     // ---- Gesten wie bei iOS: vom linken Rand zurückwischen, Sheets nach unten ziehen
@@ -415,12 +517,13 @@ window.gym = (function () {
     function initGestures() {
         if (gesturesReady) return; gesturesReady = true;
         const EDGE = 28, EASE = 'cubic-bezier(.2,.8,.2,1)';
-        let sw = null, sh = null, pd = null;
+        let sw = null, sh = null, pd = null, pr = null, refreshing = false;
         const clear = el => { if (!el) return; el.style.transition = ''; el.style.transform = ''; el.style.filter = ''; el.style.boxShadow = ''; };
 
         document.addEventListener('touchstart', e => {
             if (e.touches.length !== 1) return;
             const t = e.touches[0];
+            if (e.target.closest && e.target.closest('.story')) return;   // Rückblick hat eigene Gesten
             // Sheet am oberen Rand greifen
             const panel = e.target.closest && e.target.closest('.sheet-panel');
             if (panel) {
@@ -431,6 +534,12 @@ window.gym = (function () {
             const app = document.querySelector('.app');
             // Laufendes Workout nach unten ziehen = minimieren (am Kopf immer, im Inhalt nur ganz oben)
             const cur = document.getElementById('page');
+            // Startseite ganz oben nach unten ziehen = aktualisieren
+            const ptr = cur && cur.querySelector('.ptr');
+            if (ptr && !refreshing && cur.scrollTop <= 0 && !document.querySelector('.ov-backdrop')) {
+                pr = { x0: t.clientX, y0: t.clientY, phase: 'wait', cur, ptr, page: ptr.closest('.page'), d: 0 };
+                return;
+            }
             const head = cur && cur.querySelector('.live-head');
             if (head && t.clientX > EDGE && !document.querySelector('.ov-backdrop')) {
                 const fromHead = head.contains(e.target);
@@ -450,6 +559,23 @@ window.gym = (function () {
                 sh.y = t.clientY; sh.hist.push([performance.now(), t.clientY]); if (sh.hist.length > 6) sh.hist.shift();
                 sh.panel.style.transition = 'none';
                 sh.panel.style.transform = `translateY(${Math.max(0, dy)}px)`;
+                return;
+            }
+            if (pr) {
+                const dy = t.clientY - pr.y0, dx = t.clientX - pr.x0;
+                if (pr.phase === 'wait') {
+                    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { pr = null; return; }
+                    if (dy < -6 || pr.cur.scrollTop > 0) { pr = null; return; }
+                    if (dy <= 6) return;
+                    pr.phase = 'drag';
+                }
+                e.preventDefault();
+                const d = Math.min(150, dy * 0.5 - Math.max(0, dy * 0.5 - 90) * 0.55);   // gummiartig
+                pr.d = d;
+                pr.page.style.transition = 'none'; pr.page.style.transform = `translateY(${d}px)`;
+                pr.ptr.style.setProperty('--p', Math.min(1, d / 70).toFixed(3));
+                pr.ptr.style.setProperty('--r', (d * 3).toFixed(0) + 'deg');
+                if (d >= 70 && !pr.armed) { pr.armed = true; haptic(); } else if (d < 70) pr.armed = false;
                 return;
             }
             if (pd) {
@@ -507,6 +633,23 @@ window.gym = (function () {
                     s.panel.style.transform = 'translateY(0)';
                     setTimeout(() => clear(s.panel), 320);
                 }
+                return;
+            }
+            if (pr) {
+                const s = pr; pr = null;
+                if (s.phase !== 'drag') return;
+                const back = () => {
+                    s.page.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)'; s.page.style.transform = 'translateY(0)';
+                    s.ptr.classList.remove('spin'); s.ptr.style.setProperty('--p', '0');
+                    setTimeout(() => { s.page.style.transition = ''; s.page.style.transform = ''; refreshing = false; }, 360);
+                };
+                if (s.d < 70) { refreshing = true; back(); return; }
+                refreshing = true;
+                s.page.style.transition = 'transform .25s ease'; s.page.style.transform = 'translateY(62px)';
+                s.ptr.style.setProperty('--p', '1'); s.ptr.classList.add('spin');
+                const t0 = performance.now();
+                const done = () => setTimeout(back, Math.max(0, 900 - (performance.now() - t0)));
+                try { dotnetRef.invokeMethodAsync('PullRefresh').then(done, done); } catch (_) { done(); }
                 return;
             }
             if (pd) {
@@ -697,6 +840,6 @@ window.gym = (function () {
     const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
     const lsSet = (k, v) => { try { if (v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) { } };
 
-    return { ghCheck, ghPut, ghGet, lsGet, lsSet, idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
+    return { innerWidth: innerWidthPx, countUp, shareReviewImage, ghCheck, ghPut, ghGet, lsGet, lsSet, idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
         register, isStandalone, isIos, fixViewport, viewportInfo, segPill, chartScrub, scrollTopSmooth, scrollTop, scrollBottom, getScroll, setScroll, setTheme, focus, blurActive, watchUpdates, applyUpdate, swapVersion, checkUpdate, haptic, resizeImage };
 })();
