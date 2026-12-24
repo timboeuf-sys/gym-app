@@ -600,3 +600,7 @@ html.pulling .page-host.peek { transform: none; }
 .fw-n { width: 26px; height: 26px; border-radius: 8px; background: var(--surface2); display: grid; place-items: center; font-weight: 700; font-size: 13.5px; flex: none; }
 .fw-n.warm { color: #ff9f0a; }
 .post-plain .who { display: flex; align-items: center; gap: 11px; }
+
+/* ---------- 1.9.1: Auswahl im Verlauf ---------- */
+.feed-filter { margin: -4px 0 12px; }
+.feed-filter .chip { padding: 7px 14px; font-weight: 650; }
