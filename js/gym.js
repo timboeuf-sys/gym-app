@@ -132,10 +132,11 @@ window.gym = (function () {
         const root = document.querySelector(sel);
         if (!root) return;
         root.querySelectorAll('[data-count]').forEach(el => {
-            const target = parseFloat(el.dataset.count) || 0, dec = parseInt(el.dataset.dec || '0', 10);
-            const fmt = v => v.toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+            const target = parseFloat(el.dataset.count) || 0, dec = parseInt(el.dataset.dec || '0', 10), suf = el.dataset.suffix || '';
+            const fmt = v => v.toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
             if (target <= 0) { el.textContent = fmt(target); return; }
-            const t0 = performance.now() + 250, dur = Math.min(1600, 700 + target * 2);
+            const delay = el.dataset.delay != null ? parseInt(el.dataset.delay, 10) : 250;
+            const t0 = performance.now() + delay, dur = el.dataset.dur != null ? parseInt(el.dataset.dur, 10) : Math.min(1600, 700 + target * 2);
             el.textContent = fmt(0);
             const step = now => {
                 const p = Math.min(1, Math.max(0, (now - t0) / dur));
@@ -155,9 +156,9 @@ window.gym = (function () {
             c.width = W; c.height = H;
             const g = c.getContext('2d');
             const bg = g.createLinearGradient(0, 0, W, H);
-            bg.addColorStop(0, '#1d4ed8'); bg.addColorStop(.55, '#3b82f6'); bg.addColorStop(1, '#7c3aed');
+            bg.addColorStop(0, '#0d2147'); bg.addColorStop(.5, '#081329'); bg.addColorStop(1, '#050b18');
             g.fillStyle = bg; g.fillRect(0, 0, W, H);
-            g.globalAlpha = .12; g.fillStyle = '#fff';
+            g.globalAlpha = .2; g.fillStyle = '#2f7cff';
             g.beginPath(); g.arc(W * .9, H * .12, 360, 0, Math.PI * 2); g.fill();
             g.beginPath(); g.arc(W * .05, H * .9, 300, 0, Math.PI * 2); g.fill();
             g.globalAlpha = 1;
@@ -837,9 +838,40 @@ window.gym = (function () {
             return JSON.stringify({ ok: true, text: await r.text() });
         } catch (e) { return JSON.stringify({ ok: false, status: 0, error: String(e && e.message || e) }); }
     }
+    // Kleine Einstellungen (Online-Backup, Freunde) doppelt halten: localStorage + IndexedDB ("ls:"-Schlüssel).
+    // iOS hat einmal den localStorage geleert, die Datenbank aber behalten – so geht nichts mehr verloren.
+    function rawPut(key, value) {
+        return db().then(d => new Promise(res => {
+            const tx = d.transaction(STORE, 'readwrite');
+            if (value == null || value === '') tx.objectStore(STORE).delete(key); else tx.objectStore(STORE).put(value, key);
+            tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+        })).catch(() => false);
+    }
+    async function rawGet(key) {
+        try {
+            const d = await db();
+            return await new Promise(res => {
+                const r = d.transaction(STORE, 'readonly').objectStore(STORE).get(key);
+                r.onsuccess = () => res(r.result == null ? '' : String(r.result)); r.onerror = () => res('');
+            });
+        } catch (_) { return ''; }
+    }
     const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
-    const lsSet = (k, v) => { try { if (v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) { } };
+    const lsSet = (k, v) => {
+        try { if (v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) { }
+        rawPut('ls:' + k, v);
+    };
+    /// Beim Start: fehlt ein Wert im localStorage, aber die Datenbank hat ihn → zurückholen; sonst Datenbank auffrischen.
+    async function lsRestore(keys) {
+        const restored = [];
+        for (const k of keys) {
+            const ls = lsGet(k), ib = await rawGet('ls:' + k);
+            if (!ls && ib) { try { localStorage.setItem(k, ib); restored.push(k); } catch (_) { } }
+            else if (ls && ls !== ib) await rawPut('ls:' + k, ls);
+        }
+        return restored.join(',');
+    }
 
-    return { innerWidth: innerWidthPx, countUp, shareReviewImage, ghCheck, ghPut, ghGet, lsGet, lsSet, idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
+    return { innerWidth: innerWidthPx, countUp, shareReviewImage, ghCheck, ghPut, ghGet, lsGet, lsSet, lsRestore, idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
         register, isStandalone, isIos, fixViewport, viewportInfo, segPill, chartScrub, scrollTopSmooth, scrollTop, scrollBottom, getScroll, setScroll, setTheme, focus, blurActive, watchUpdates, applyUpdate, swapVersion, checkUpdate, haptic, resizeImage };
 })();

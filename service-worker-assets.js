@@ -25,15 +25,15 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-erjEe8uzr8wuGJy09AspQUIUhpKqg0LlfB5GCxg\/IQs=",
+      "hash": "sha256-nm+AmMDc0LYaIqA7gUVQj5sCiiqzZ5ZCx4logVCNRt0=",
       "url": "_framework\/blazor.boot.json"
     },
     {
-      "hash": "sha256-43sSMSt1SEXMJ0WEJAB1RlGRxEL8fyO+jEuzWA7wvQY=",
+      "hash": "sha256-mOKpBmS8Uni4zS9S8cYfOpFHypDbu2sxSbqY\/hEw51k=",
       "url": "_framework\/GymApp.Core.wasm"
     },
     {
-      "hash": "sha256-5B5YqlYJ+gz7JsQhVCy3ST3k\/L902JhrLAF\/r6kC9oI=",
+      "hash": "sha256-KAn9xHEj+gBXiyMETLWDQtd5MgtO\/VuqJRkgpFkh7XE=",
       "url": "_framework\/GymApp.Web.wasm"
     },
     {
@@ -109,7 +109,7 @@
       "url": "_framework\/System.Console.wasm"
     },
     {
-      "hash": "sha256-qAt\/zo86ya\/b2hJ7DkFBVnoAl48mYRr4XtGI361Ff\/Q=",
+      "hash": "sha256-THTXgN3JS0BSh3cloy+SlyE4a0EIXLWDXWrgWcMd\/00=",
       "url": "_framework\/System.Linq.wasm"
     },
     {
@@ -117,7 +117,7 @@
       "url": "_framework\/System.Memory.wasm"
     },
     {
-      "hash": "sha256-\/z38mNrYIHJfd\/3IXtRfpeMGZ1Hq1OANRJtOn+xc8AQ=",
+      "hash": "sha256-1XfK4omvLnO2HI\/MXCc5wppvJYDrSlJ\/tfKIxULGT1Y=",
       "url": "_framework\/System.Private.CoreLib.wasm"
     },
     {
@@ -129,7 +129,7 @@
       "url": "_framework\/System.Runtime.InteropServices.JavaScript.wasm"
     },
     {
-      "hash": "sha256-prOOGhy3WgPKb9kpBjhLUluBb0bfE0TSQw8jo6CBLgo=",
+      "hash": "sha256-pR2inrhA8Erk+uqs\/TMUQzRe3KhFRfRDDZOgDI7Tfeo=",
       "url": "_framework\/System.Runtime.wasm"
     },
     {
@@ -157,7 +157,7 @@
       "url": "apple-touch-icon.png"
     },
     {
-      "hash": "sha256-axjJXatMSxc9fIAYkSbOjrj1\/J3llGqp6xAcSs0+D+Y=",
+      "hash": "sha256-EntrQzalRMO1c6uvmTB6XuJAZ8FiCoBgOplA+Lji7WY=",
       "url": "css\/app.css"
     },
     {
@@ -1985,7 +1985,7 @@
       "url": "index.html"
     },
     {
-      "hash": "sha256-hCsSDrFfYbC8zgBQq0YA1A0c6PdTaR1dyqnU5Nz4Ly4=",
+      "hash": "sha256-Sh0GIwqQWDaWtM\/YepEiLWsrHCocGWSj6aO6fu2zFOA=",
       "url": "js\/gym.js"
     },
     {
@@ -1993,5 +1993,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "At2POZ2u"
+  "version": "QG\/XpBZv"
 };
