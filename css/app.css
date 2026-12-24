@@ -604,3 +604,11 @@ html.pulling .page-host.peek { transform: none; }
 /* ---------- 1.9.1: Auswahl im Verlauf ---------- */
 .feed-filter { margin: -4px 0 12px; }
 .feed-filter .chip { padding: 7px 14px; font-weight: 650; }
+
+/* ---------- 1.10.0: Export für Hevy ---------- */
+.hx-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.hx-quick .chip.on { background: var(--accent); color: #fff; border-color: transparent; }
+.hx-range { display: flex; gap: 10px; margin-top: 12px; }
+.hx-range label { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hx-sum { margin-top: 12px; font-size: 15px; }
+.hx-warn { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,159,10,.12); border: 1px solid rgba(255,159,10,.3); font-size: 13.5px; line-height: 1.45; }

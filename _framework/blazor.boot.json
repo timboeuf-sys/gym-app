@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "GymApp.Web",
   "resources": {
-    "hash": "sha256-occRQK0PAGk1mzew+RkWU1HgpIZHhaQrmrLAVM+zlws=",
+    "hash": "sha256-j9H1Xrs/QRN7NmkLk8mWPO1ac78FKi0+9ufhSYsA+Jg=",
     "jsModuleNative": {
       "dotnet.native.8.0.34.cism9v9sh3.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
@@ -15,8 +15,8 @@
       "icudt.dat": "sha256-tO5O5YzMTVSaKBboxAqezOQL9ewmupzV2JrB5Rkc8a4="
     },
     "assembly": {
-      "GymApp.Core.wasm": "sha256-nmNAgyYnQMT0uKotEijFf1Z+PQZ0DFJ+aDK1+Gz8HHY=",
-      "GymApp.Web.wasm": "sha256-WSxaLHej+EOFaYkPHJKrDzu8cJczo1B5cnLRagBgFcE=",
+      "GymApp.Core.wasm": "sha256-UifwiZItJu5YeA1oaE+X7EGGSodjTQlKHtCaqKtUAIM=",
+      "GymApp.Web.wasm": "sha256-ybHRB4jupAaqmJ5bJvLJTPidkSFCoSmP0IVpdN5izM0=",
       "Microsoft.AspNetCore.Components.wasm": "sha256-Vic65foxDIglyh24ytLiV2M7gwPW4bObcJrWnDa+dZA=",
       "Microsoft.AspNetCore.Components.Web.wasm": "sha256-cPvQlaqXbaaE98BICOuYkOE3qpIjQTMaugTbsDCBTsM=",
       "Microsoft.AspNetCore.Components.WebAssembly.wasm": "sha256-pd6/Lab1xOxLQQWO4updpXqTd+e186uCNMy3S3wIcs8=",
@@ -35,9 +35,9 @@
       "System.Collections.wasm": "sha256-ySxuS1jTgzJOrIRM3FUgRNNsSbiBa8qUxdZZHh9XCvE=",
       "System.ComponentModel.wasm": "sha256-ZB4bImKkC9sEoRj/GiMH3Ha2qf3wrvv1mWoU74SO1kw=",
       "System.Console.wasm": "sha256-167AB9dzi/yec1AzShxDnVd9qN3JBvlkrt6K33gGf+s=",
-      "System.Linq.wasm": "sha256-Hv3eCaH3bPK//YBCGr9PzpGzlGFfNlIWbl8Nwe/TYqA=",
+      "System.Linq.wasm": "sha256-enuz8gch1VJh0Jvgo7et6feHqUVRVo4LbaMBNK/aNZ0=",
       "System.Memory.wasm": "sha256-92aWAkGnr4nRopo5/HLitwH+n7zEseZH+Rx6jp7XED0=",
-      "System.Private.CoreLib.wasm": "sha256-gBKuvvNmRhlalT/713bTlKKURkymxwm86wQyXYtGq64=",
+      "System.Private.CoreLib.wasm": "sha256-q9iqTiG2mPi/lVZxthHN6BPBkX2Vk45g7N9p5mfue4g=",
       "System.Private.Uri.wasm": "sha256-UJta+xQYPVHMVevmanxgSPsJBeecEr8v5m9t0MCl4bo=",
       "System.Runtime.InteropServices.JavaScript.wasm": "sha256-cneN9mZ8BMTFRgM0CINbgAhbHAL25fNxQqgHQFbYB6g=",
       "System.Runtime.wasm": "sha256-rlYs92QPYtLX+gA/cGRCLC8KaiY3sqljSVdteeDupQY=",
