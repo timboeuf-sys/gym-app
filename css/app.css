@@ -589,3 +589,14 @@ html.pulling .page-host.peek { transform: none; }
 .cloud-badge.busy .cb-ico { animation: cbSpin 1s linear infinite; }
 @keyframes cbSpin { to { transform: rotate(360deg); } }
 .cloud-badge:active { transform: scale(.94); }
+
+/* ---------- 1.9.0: Freunde ---------- */
+.av.friend { background: linear-gradient(135deg, #ff9f0a, #ff375f); color: #fff; }
+.fw-stats { display: flex; gap: 22px; }
+.fw-stats .l { color: var(--muted); font-size: 12.5px; }
+.fw-stats .v { font-weight: 700; font-size: 16px; margin-top: 2px; }
+.fw-sets { margin-top: 10px; }
+.fw-set { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.fw-n { width: 26px; height: 26px; border-radius: 8px; background: var(--surface2); display: grid; place-items: center; font-weight: 700; font-size: 13.5px; flex: none; }
+.fw-n.warm { color: #ff9f0a; }
+.post-plain .who { display: flex; align-items: center; gap: 11px; }
