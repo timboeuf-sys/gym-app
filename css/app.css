@@ -573,3 +573,9 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 .folder-head .tri.closed { transform: rotate(-90deg); }
 .folder-head { color: var(--muted); font-weight: 600; }
 .restbar .rb-again { padding-left: 12px; padding-right: 12px; }
+
+/* ---------- 1.7.2: Workout nach unten ziehen, Pause im minimierten Workout ---------- */
+html.pulling .page-host.peek { transform: none; }
+.mini-live { position: relative; overflow: hidden; }
+.ml-rest { position: absolute; left: 30px; right: 30px; bottom: 0; height: 4px; border-radius: 2px; background: var(--accent); transform-origin: left center; transform: scaleX(var(--p)); transition: transform 1s linear; pointer-events: none; }
+.ml-rest.over { background: #ffd60a; }

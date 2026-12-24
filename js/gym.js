@@ -415,7 +415,7 @@ window.gym = (function () {
     function initGestures() {
         if (gesturesReady) return; gesturesReady = true;
         const EDGE = 28, EASE = 'cubic-bezier(.2,.8,.2,1)';
-        let sw = null, sh = null;
+        let sw = null, sh = null, pd = null;
         const clear = el => { if (!el) return; el.style.transition = ''; el.style.transform = ''; el.style.filter = ''; el.style.boxShadow = ''; };
 
         document.addEventListener('touchstart', e => {
@@ -429,6 +429,13 @@ window.gym = (function () {
                 return;
             }
             const app = document.querySelector('.app');
+            // Laufendes Workout nach unten ziehen = minimieren (am Kopf immer, im Inhalt nur ganz oben)
+            const cur = document.getElementById('page');
+            const head = cur && cur.querySelector('.live-head');
+            if (head && t.clientX > EDGE && !document.querySelector('.ov-backdrop')) {
+                const fromHead = head.contains(e.target);
+                if (fromHead || cur.scrollTop <= 0) { pd = { x0: t.clientX, y0: t.clientY, y: t.clientY, hist: [], phase: 'wait', cur, fromHead }; return; }
+            }
             if (!app || app.dataset.back !== '1' || t.clientX > EDGE) return;
             sw = { x0: t.clientX, y0: t.clientY, x: t.clientX, hist: [], phase: 'wait' };
         }, { passive: true });
@@ -443,6 +450,27 @@ window.gym = (function () {
                 sh.y = t.clientY; sh.hist.push([performance.now(), t.clientY]); if (sh.hist.length > 6) sh.hist.shift();
                 sh.panel.style.transition = 'none';
                 sh.panel.style.transform = `translateY(${Math.max(0, dy)}px)`;
+                return;
+            }
+            if (pd) {
+                const dy = t.clientY - pd.y0, dx = t.clientX - pd.x0;
+                if (pd.phase === 'wait') {
+                    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { pd = null; return; }
+                    if (dy < -6) { pd = null; return; }               // nach oben = ganz normal scrollen
+                    if (dy <= 8) return;
+                    if (!pd.fromHead && pd.cur.scrollTop > 0) { pd = null; return; }
+                    let ok = false; try { ok = dotnetRef.invokeMethod('PullBegin'); } catch (_) { }
+                    if (!ok) { pd = null; return; }
+                    pd.phase = 'drag'; pd.h = window.innerHeight;
+                    document.documentElement.classList.add('pulling');
+                    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+                }
+                e.preventDefault();
+                pd.y = t.clientY; pd.hist.push([performance.now(), t.clientY]); if (pd.hist.length > 6) pd.hist.shift();
+                const d = Math.max(0, dy), p = Math.min(1, d / pd.h);
+                pd.cur.style.transition = 'none'; pd.cur.style.transform = `translateY(${d}px)`; pd.cur.style.boxShadow = '0 -10px 40px rgba(0,0,0,.45)';
+                const pk = document.getElementById('page-peek');
+                if (pk) { pk.style.transition = 'none'; pk.style.filter = `brightness(${0.72 + 0.28 * p})`; }
                 return;
             }
             if (!sw) return;
@@ -479,6 +507,23 @@ window.gym = (function () {
                     s.panel.style.transform = 'translateY(0)';
                     setTimeout(() => clear(s.panel), 320);
                 }
+                return;
+            }
+            if (pd) {
+                const s = pd; pd = null;
+                if (s.phase !== 'drag') return;
+                const dy = s.y - s.y0, v = speed(s.hist);
+                const commit = dy > Math.min(160, s.h * 0.22) || (v > 0.5 && dy > 40);
+                const cur = s.cur, pk = document.getElementById('page-peek');
+                const tr = `transform .32s ${EASE}, filter .32s ${EASE}`;
+                cur.style.transition = tr; cur.style.transform = commit ? `translateY(${s.h}px)` : 'translateY(0)';
+                if (pk) { pk.style.transition = tr; pk.style.filter = commit ? 'brightness(1)' : 'brightness(.72)'; }
+                if (commit) haptic();
+                setTimeout(() => {
+                    if (commit) { clear(document.getElementById('page-peek')); try { dotnetRef.invokeMethod('SwipeCommit'); } catch (_) { } }
+                    else { clear(cur); try { dotnetRef.invokeMethod('SwipeCancel'); } catch (_) { } }
+                    document.documentElement.classList.remove('pulling');
+                }, 330);
                 return;
             }
             if (!sw) return;
