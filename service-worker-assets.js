@@ -25,15 +25,15 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-bFrUSu0YUDHWVC91G0zwz7T+EJIcjvLz0gcGAxjKZTk=",
+      "hash": "sha256-hJ\/QKRSuMbO+whK+dUcSg3kayVlmUBXy5hR1B9xwE\/k=",
       "url": "_framework\/blazor.boot.json"
     },
     {
-      "hash": "sha256-mOKpBmS8Uni4zS9S8cYfOpFHypDbu2sxSbqY\/hEw51k=",
+      "hash": "sha256-q0eJulCCoo6DwXLQOWIs52ndy\/LidDooD8MyAM65VBA=",
       "url": "_framework\/GymApp.Core.wasm"
     },
     {
-      "hash": "sha256-Lzugpt8KbGe0\/j5gvX0qS7ng2ZCccsmkB3KUB+7roaU=",
+      "hash": "sha256-++dIrddL4UdvhU6Pqnu\/tcAZNVg+UHTFWE+E68xgrl8=",
       "url": "_framework\/GymApp.Web.wasm"
     },
     {
@@ -97,7 +97,7 @@
       "url": "_framework\/System.Collections.Concurrent.wasm"
     },
     {
-      "hash": "sha256-ySxuS1jTgzJOrIRM3FUgRNNsSbiBa8qUxdZZHh9XCvE=",
+      "hash": "sha256-1Wc4BZD6gBxdOxS3J33Z9ijYjjO5SVmJFbP2LWHjVys=",
       "url": "_framework\/System.Collections.wasm"
     },
     {
@@ -109,7 +109,7 @@
       "url": "_framework\/System.Console.wasm"
     },
     {
-      "hash": "sha256-THTXgN3JS0BSh3cloy+SlyE4a0EIXLWDXWrgWcMd\/00=",
+      "hash": "sha256-asx60OUY3RnW8pX3nctxQexzEgE6lU9lZfj96FARC\/4=",
       "url": "_framework\/System.Linq.wasm"
     },
     {
@@ -117,7 +117,7 @@
       "url": "_framework\/System.Memory.wasm"
     },
     {
-      "hash": "sha256-KdoqfusO9dKcEBfPHMgljWLPYmSqnwXsXiQo70P86dw=",
+      "hash": "sha256-39cxYK4hTzRYM+32JC5qVUwYQzYa1eu0sC+kJrs4avs=",
       "url": "_framework\/System.Private.CoreLib.wasm"
     },
     {
@@ -129,7 +129,7 @@
       "url": "_framework\/System.Runtime.InteropServices.JavaScript.wasm"
     },
     {
-      "hash": "sha256-pR2inrhA8Erk+uqs\/TMUQzRe3KhFRfRDDZOgDI7Tfeo=",
+      "hash": "sha256-lL3cT6T4IcS\/LJ7dCsPW2LZKGEAKmjOS8KAoZhgK\/vo=",
       "url": "_framework\/System.Runtime.wasm"
     },
     {
@@ -145,7 +145,7 @@
       "url": "_framework\/System.Text.Json.wasm"
     },
     {
-      "hash": "sha256-Gazd1gib0Nt0UgBkPpYV5L2M\/zdb26kcr5BXLTYgrnc=",
+      "hash": "sha256-v9jI+Mlr0vFSmFr6ZjZnIm2hRhkkStizgZI5Fayo8jY=",
       "url": "_framework\/System.Text.RegularExpressions.wasm"
     },
     {
@@ -157,7 +157,7 @@
       "url": "apple-touch-icon.png"
     },
     {
-      "hash": "sha256-OcnH4lrkCFOJlUj3QgUQ\/nNwe73zpKgmR\/h6WV4SD3U=",
+      "hash": "sha256-prBSmr9PlIRlSo8UHCcOF+TYv0yM7vKiEpJDrsQQdAM=",
       "url": "css\/app.css"
     },
     {
@@ -1993,5 +1993,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "kN9mzL+C"
+  "version": "6AYMAZBy"
 };

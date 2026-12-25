@@ -196,7 +196,10 @@ select.inp { background-image: linear-gradient(45deg, transparent 50%, var(--mut
 .live-stats { display: flex; align-items: flex-end; gap: 26px; margin-top: 12px; }
 .live-stats .label { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; }
 .live-stats .v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
-.mini-body { display: flex; gap: 2px; height: 46px; }
+.live-stats > div { flex: none; }
+.live-stats .v { white-space: nowrap; }   /* „4.900 kg“ in einer Zeile */
+.mini-body { display: flex; gap: 6px; height: 46px; flex: none; padding: 0; background: none; border: 0; border-radius: 10px; cursor: pointer; transition: transform .15s; }
+.mini-body:active { transform: scale(.92); }
 .mini-body svg { height: 46px; width: auto; }
 .live-body { padding: 4px 14px 36px; }
 .live-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 16px 26px; color: var(--muted); text-align: center; }
@@ -871,3 +874,22 @@ html.pulling .dock > .restbar { position: absolute; left: 12px; right: 12px; bot
 .ptr-msg.ok::before { content: "✓ "; }
 .ptr-msg.err { color: var(--warn); }
 @keyframes ptrMsg { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* 1.11.3: Muskeln im Workout (große Figur) */
+.ms-figs { display: flex; justify-content: center; gap: 34px; margin: 6px 0 6px; }
+.ms-fig { display: flex; flex-direction: column; align-items: center; }
+.ms-svg svg { height: min(42vh, 330px); width: auto; display: block; }
+.ms-cap { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.ms-legend { display: flex; justify-content: center; gap: 18px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+.ms-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.ms-legend i.strong { background: #2a7be4; }
+.ms-legend i.light { background: #8ab8f2; }
+.ms-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 6px 18px; }
+.ms-list { display: flex; flex-direction: column; gap: 8px; padding: 2px 4px; }
+.ms-row { display: grid; grid-template-columns: 104px 1fr auto; align-items: center; gap: 10px; font-size: 14.5px; }
+.ms-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-bar { height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
+.ms-bar i { display: block; height: 100%; border-radius: 4px; background: #2a7be4; }
+.ms-row.helper .ms-bar i { background: #8ab8f2; }
+.ms-n { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ms-open { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; padding: 0 12px; }
