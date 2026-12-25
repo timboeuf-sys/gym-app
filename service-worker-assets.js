@@ -25,7 +25,7 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-n3GYnmHcAWSPzwtFmo0jOjLECiodLIghUqe\/r2wzQtQ=",
+      "hash": "sha256-bFrUSu0YUDHWVC91G0zwz7T+EJIcjvLz0gcGAxjKZTk=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -33,7 +33,7 @@
       "url": "_framework\/GymApp.Core.wasm"
     },
     {
-      "hash": "sha256-FyR5NWyKGqL\/9N5L7IUIEdFl5SSYaSDqkWfpA5\/oNyA=",
+      "hash": "sha256-Lzugpt8KbGe0\/j5gvX0qS7ng2ZCccsmkB3KUB+7roaU=",
       "url": "_framework\/GymApp.Web.wasm"
     },
     {
@@ -117,7 +117,7 @@
       "url": "_framework\/System.Memory.wasm"
     },
     {
-      "hash": "sha256-1XfK4omvLnO2HI\/MXCc5wppvJYDrSlJ\/tfKIxULGT1Y=",
+      "hash": "sha256-KdoqfusO9dKcEBfPHMgljWLPYmSqnwXsXiQo70P86dw=",
       "url": "_framework\/System.Private.CoreLib.wasm"
     },
     {
@@ -157,7 +157,7 @@
       "url": "apple-touch-icon.png"
     },
     {
-      "hash": "sha256-FF\/THLlT0V5i2scKhj5bRHGKLjp9K0dgltfExSnsJ0Y=",
+      "hash": "sha256-OcnH4lrkCFOJlUj3QgUQ\/nNwe73zpKgmR\/h6WV4SD3U=",
       "url": "css\/app.css"
     },
     {
@@ -1985,7 +1985,7 @@
       "url": "index.html"
     },
     {
-      "hash": "sha256-Sh0GIwqQWDaWtM\/YepEiLWsrHCocGWSj6aO6fu2zFOA=",
+      "hash": "sha256-OcVCWg60blToDjtFC2CBz4CGb\/KaTqldl2OEFIQjB98=",
       "url": "js\/gym.js"
     },
     {
@@ -1993,5 +1993,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "tX2pyLSn"
+  "version": "kN9mzL+C"
 };

@@ -519,7 +519,14 @@ window.gym = (function () {
         if (gesturesReady) return; gesturesReady = true;
         const EDGE = 28, EASE = 'cubic-bezier(.2,.8,.2,1)';
         let sw = null, sh = null, pd = null, pr = null, refreshing = false;
-        const clear = el => { if (!el) return; el.style.transition = ''; el.style.transform = ''; el.style.filter = ''; el.style.boxShadow = ''; };
+        const clear = el => { if (!el) return; el.style.transition = ''; el.style.transform = ''; el.style.filter = ''; el.style.boxShadow = ''; el.style.willChange = ''; };
+        // Ziehen: höchstens einmal pro Bild zeichnen (flüssig, kein Doppel-Setzen pro Frame)
+        let rafId = 0, rafFn = null;
+        const frame = fn => { rafFn = fn; if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; const f = rafFn; rafFn = null; if (f) f(); }); };
+        const flush = () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } const f = rafFn; rafFn = null; if (f) f(); };
+        // iOS-Gummiband beim Runterziehen: folgt mit Widerstand (wie UIScrollView)
+        const rubber = (x, dim) => (1 - 1 / (x * 0.55 / dim + 1)) * dim;
+        const PTR_ARM = 64, PTR_HOLD = 70;
 
         document.addEventListener('touchstart', e => {
             if (e.touches.length !== 1) return;
@@ -566,17 +573,22 @@ window.gym = (function () {
                 const dy = t.clientY - pr.y0, dx = t.clientX - pr.x0;
                 if (pr.phase === 'wait') {
                     if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { pr = null; return; }
-                    if (dy < -6 || pr.cur.scrollTop > 0) { pr = null; return; }
-                    if (dy <= 6) return;
-                    pr.phase = 'drag';
+                    if (dy < -4 || pr.cur.scrollTop > 0) { pr = null; return; }
+                    if (dy > 2 && Math.abs(dy) >= Math.abs(dx)) e.preventDefault();   // iOS-eigenes Nachgeben gar nicht erst starten
+                    if (dy <= 4) return;
+                    pr.phase = 'drag'; pr.off = dy; pr.h = window.innerHeight;
+                    pr.page.style.transition = 'none'; pr.page.style.willChange = 'transform';
                 }
                 e.preventDefault();
-                const d = Math.min(150, dy * 0.5 - Math.max(0, dy * 0.5 - 90) * 0.55);   // gummiartig
+                const d = rubber(Math.max(0, dy - pr.off), pr.h);
                 pr.d = d;
-                pr.page.style.transition = 'none'; pr.page.style.transform = `translateY(${d}px)`;
-                pr.ptr.style.setProperty('--p', Math.min(1, d / 70).toFixed(3));
-                pr.ptr.style.setProperty('--r', (d * 3).toFixed(0) + 'deg');
-                if (d >= 70 && !pr.armed) { pr.armed = true; haptic(); } else if (d < 70) pr.armed = false;
+                const s = pr;
+                frame(() => {
+                    s.page.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`;
+                    s.ptr.style.setProperty('--p', Math.min(1, d / PTR_ARM).toFixed(3));
+                    s.ptr.style.setProperty('--r', (d * 3).toFixed(0) + 'deg');
+                });
+                if (d >= PTR_ARM && !pr.armed) { pr.armed = true; haptic(); } else if (d < PTR_ARM - 8) pr.armed = false;
                 return;
             }
             if (pd) {
@@ -584,20 +596,33 @@ window.gym = (function () {
                 if (pd.phase === 'wait') {
                     if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { pd = null; return; }
                     if (dy < -6) { pd = null; return; }               // nach oben = ganz normal scrollen
-                    if (dy <= 8) return;
                     if (!pd.fromHead && pd.cur.scrollTop > 0) { pd = null; return; }
-                    let ok = false; try { ok = dotnetRef.invokeMethod('PullBegin'); } catch (_) { }
-                    if (!ok) { pd = null; return; }
-                    pd.phase = 'drag'; pd.h = window.innerHeight;
+                    if (dy > 2 && Math.abs(dy) >= Math.abs(dx)) e.preventDefault();   // iOS-Gummiband nicht starten – sonst läuft die Seite schneller als der Finger
+                    if (dy <= 6) return;
                     document.documentElement.classList.add('pulling');
+                    let ok = false; try { ok = dotnetRef.invokeMethod('PullBegin'); } catch (_) { }
+                    if (!ok) { document.documentElement.classList.remove('pulling'); pd = null; return; }
+                    pd.phase = 'drag'; pd.h = window.innerHeight; pd.off = dy; pd.d = 0;
                     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+                    pd.cur.style.transition = 'none'; pd.cur.style.willChange = 'transform';
+                    pd.cur.style.boxShadow = '0 -10px 40px rgba(0,0,0,.45)';
+                    pd.dim = document.getElementById('pull-dim');
+                    pd.rb = document.querySelector('.dock > .restbar');
+                    if (pd.dim) { pd.dim.style.transition = 'none'; pd.dim.style.opacity = '1'; }
+                    if (pd.rb) { pd.rb.style.transition = 'none'; pd.rb.style.willChange = 'transform'; pd.rb.style.animation = 'none'; }   // Einblend-Animation nicht erneut abspielen
                 }
                 e.preventDefault();
                 pd.y = t.clientY; pd.hist.push([performance.now(), t.clientY]); if (pd.hist.length > 6) pd.hist.shift();
-                const d = Math.max(0, dy), p = Math.min(1, d / pd.h);
-                pd.cur.style.transition = 'none'; pd.cur.style.transform = `translateY(${d}px)`; pd.cur.style.boxShadow = '0 -10px 40px rgba(0,0,0,.45)';
-                const pk = document.getElementById('page-peek');
-                if (pk) { pk.style.transition = 'none'; pk.style.filter = `brightness(${0.72 + 0.28 * p})`; }
+                // Die ersten Pixel sanft aufholen, danach exakt unter dem Finger (1:1)
+                const raw = Math.max(0, dy - pd.off);
+                const d = raw + pd.off * Math.min(1, raw / 40);
+                pd.d = d;
+                const s = pd;
+                frame(() => {
+                    s.cur.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`;
+                    if (s.dim) s.dim.style.opacity = Math.max(0, 1 - d / (s.h * 0.85)).toFixed(3);
+                    if (s.rb) s.rb.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`;
+                });
                 return;
             }
             if (!sw) return;
@@ -639,35 +664,51 @@ window.gym = (function () {
             if (pr) {
                 const s = pr; pr = null;
                 if (s.phase !== 'drag') return;
+                flush();
+                const msg = s.page.querySelector('.ptr-msg');
                 const back = () => {
-                    s.page.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)'; s.page.style.transform = 'translateY(0)';
-                    s.ptr.classList.remove('spin'); s.ptr.style.setProperty('--p', '0');
-                    setTimeout(() => { s.page.style.transition = ''; s.page.style.transform = ''; refreshing = false; }, 360);
+                    if (msg) msg.classList.remove('show');
+                    s.page.style.transition = 'transform .42s cubic-bezier(.25,1,.4,1)'; s.page.style.transform = 'translate3d(0,0,0)';
+                    s.ptr.classList.remove('spin'); s.ptr.style.transition = 'opacity .25s'; s.ptr.style.setProperty('--p', '0');
+                    setTimeout(() => { s.page.style.transition = ''; s.page.style.transform = ''; s.page.style.willChange = ''; s.ptr.style.transition = ''; refreshing = false; }, 440);
                 };
-                if (s.d < 70) { refreshing = true; back(); return; }
+                if (s.d < PTR_ARM) { refreshing = true; back(); return; }
                 refreshing = true;
-                s.page.style.transition = 'transform .25s ease'; s.page.style.transform = 'translateY(62px)';
+                s.page.style.transition = 'transform .32s cubic-bezier(.25,1,.4,1)'; s.page.style.transform = `translate3d(0,${PTR_HOLD}px,0)`;
                 s.ptr.style.setProperty('--p', '1'); s.ptr.classList.add('spin');
                 const t0 = performance.now();
-                const done = () => setTimeout(back, Math.max(0, 900 - (performance.now() - t0)));
+                const done = () => setTimeout(back, Math.max(650, 1100 - (performance.now() - t0)));   // letzte Meldung kurz stehen lassen
                 try { dotnetRef.invokeMethodAsync('PullRefresh').then(done, done); } catch (_) { done(); }
                 return;
             }
             if (pd) {
                 const s = pd; pd = null;
                 if (s.phase !== 'drag') return;
-                const dy = s.y - s.y0, v = speed(s.hist);
-                const commit = dy > Math.min(160, s.h * 0.22) || (v > 0.5 && dy > 40);
-                const cur = s.cur, pk = document.getElementById('page-peek');
-                const tr = `transform .32s ${EASE}, filter .32s ${EASE}`;
-                cur.style.transition = tr; cur.style.transform = commit ? `translateY(${s.h}px)` : 'translateY(0)';
-                if (pk) { pk.style.transition = tr; pk.style.filter = commit ? 'brightness(1)' : 'brightness(.72)'; }
-                if (commit) haptic();
-                setTimeout(() => {
-                    if (commit) { clear(document.getElementById('page-peek')); try { dotnetRef.invokeMethod('SwipeCommit'); } catch (_) { } }
-                    else { clear(cur); try { dotnetRef.invokeMethod('SwipeCancel'); } catch (_) { } }
+                flush();
+                const v = speed(s.hist), d = s.d;   // v in px/ms, positiv = nach unten
+                const commit = d > Math.min(150, s.h * 0.2) || (v > 0.45 && d > 30);
+                const cur = s.cur, dim = s.dim, rb = s.rb;
+                const reset = () => {
+                    if (dim) { dim.style.transition = ''; dim.style.opacity = ''; }
+                    if (rb) clear(rb);
                     document.documentElement.classList.remove('pulling');
-                }, 330);
+                };
+                if (commit) {
+                    // mit dem Schwung des Fingers weiter nach unten fahren
+                    const ms = Math.round(Math.min(380, Math.max(200, (s.h - d) / Math.max(1.6, v * 1.15))));
+                    const tr = `transform ${ms}ms cubic-bezier(.25,.9,.3,1)`;
+                    cur.style.transition = tr; cur.style.transform = `translate3d(0,${s.h}px,0)`;
+                    if (rb) { rb.style.transition = tr; rb.style.transform = `translate3d(0,${s.h}px,0)`; }
+                    if (dim) { dim.style.transition = `opacity ${ms}ms ease-out`; dim.style.opacity = '0'; }
+                    haptic();
+                    setTimeout(() => { clear(document.getElementById('page-peek')); try { dotnetRef.invokeMethod('SwipeCommit'); } catch (_) { } reset(); }, ms + 20);
+                } else {
+                    const tr = 'transform .36s cubic-bezier(.25,1,.4,1)';
+                    cur.style.transition = tr; cur.style.transform = 'translate3d(0,0,0)';
+                    if (rb) { rb.style.transition = tr; rb.style.transform = 'translate3d(0,0,0)'; }
+                    if (dim) { dim.style.transition = 'opacity .36s ease-out'; dim.style.opacity = '1'; }
+                    setTimeout(() => { clear(cur); try { dotnetRef.invokeMethod('SwipeCancel'); } catch (_) { } reset(); }, 380);
+                }
                 return;
             }
             if (!sw) return;
@@ -805,6 +846,19 @@ window.gym = (function () {
         const j = await r.json();
         return j.sha || null;
     }
+    /** Stand einer Datei im Repo (sha; leer, wenn es sie nicht gibt). */
+    async function ghStat(repo, token, path) {
+        try { const sha = await ghSha(repo, token, path); return JSON.stringify({ ok: true, sha: sha || '' }); }
+        catch (e) { return JSON.stringify({ ok: false, status: e && e.status || 0, error: String(e && e.message || e) }); }
+    }
+    /** Statuszeile unter dem Ladekreis der Startseite. */
+    function ptrStatus(text, kind) {
+        const el = document.querySelector('#page .ptr-msg');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'ptr-msg show' + (kind ? ' ' + kind : '');
+        void el.offsetWidth; el.classList.add('pop');
+    }
     /** Repo prüfen: gibt es das, ist es privat? */
     async function ghCheck(repo, token) {
         try {
@@ -872,6 +926,6 @@ window.gym = (function () {
         return restored.join(',');
     }
 
-    return { innerWidth: innerWidthPx, countUp, shareReviewImage, ghCheck, ghPut, ghGet, lsGet, lsSet, lsRestore, idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
+    return { innerWidth: innerWidthPx, countUp, shareReviewImage, ghCheck, ghPut, ghGet, ghStat, ptrStatus, lsGet, lsSet, lsRestore, idbGet, idbSet, idbDel, loadBoth, persist, storageInfo, setWake, beep, shareFile, shareText, copyText, pickPhoto, getPhoto, openImage,
         register, isStandalone, isIos, fixViewport, viewportInfo, segPill, chartScrub, scrollTopSmooth, scrollTop, scrollBottom, getScroll, setScroll, setTheme, focus, blurActive, watchUpdates, applyUpdate, swapVersion, checkUpdate, haptic, resizeImage };
 })();

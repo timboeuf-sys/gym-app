@@ -576,7 +576,15 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 .restbar .rb-again { padding-left: 12px; padding-right: 12px; }
 
 /* ---------- 1.7.2: Workout nach unten ziehen, Pause im minimierten Workout ---------- */
-html.pulling .page-host.peek { transform: none; }
+/* 1.11.2: Workout runterziehen – folgt dem Finger 1:1, Abdunkelung als eigene Ebene (kein teurer Filter) */
+html.pulling .page-host.peek { transform: none; filter: none; }
+html.pulling .page-host.cur { z-index: 40; }
+.pull-dim { position: absolute; inset: 0; background: rgba(0,0,0,.3); opacity: 0; pointer-events: none; z-index: 1; display: none; will-change: opacity; }
+html.pulling .pull-dim { display: block; }
+/* Leisten liegen beim Ziehen schon unter dem Workout; die Pausenleiste fährt mit dem Workout nach unten */
+html.pulling .dock { z-index: auto; }
+html.pulling .dock > * { position: relative; z-index: 30; }
+html.pulling .dock > .restbar { position: absolute; left: 12px; right: 12px; bottom: max(8px, calc(var(--safe-bottom) - 14px)); z-index: 50; animation: none; }
 .mini-live { position: relative; overflow: hidden; }
 .ml-rest { position: absolute; left: 30px; right: 30px; bottom: 0; height: 4px; border-radius: 2px; background: var(--accent); transform-origin: left center; transform: scaleX(var(--p)); transition: transform 1s linear; pointer-events: none; }
 .ml-rest.over { background: #ffd60a; }
@@ -854,3 +862,12 @@ html.pulling .page-host.peek { transform: none; }
 .rc-k { position: relative; font-size: 11px; font-weight: 800; letter-spacing: .26em; margin-top: 6px; opacity: .9; }
 .rc-s { position: relative; font-size: 13px; opacity: .75; margin-top: 8px; }
 .rc-x { position: absolute; right: 8px; top: 8px; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center; color: #fff; opacity: .8; }
+
+/* 1.11.2: Statuszeile beim Aktualisieren */
+.ptr-msg { position: absolute; left: 0; right: 0; top: calc(var(--safe-top) - 8px); padding: 0 30px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted); opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptr-msg.show { opacity: 1; }
+.ptr-msg.pop { animation: ptrMsg .26s ease; }
+.ptr-msg.ok { color: var(--success); }
+.ptr-msg.ok::before { content: "✓ "; }
+.ptr-msg.err { color: var(--warn); }
+@keyframes ptrMsg { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

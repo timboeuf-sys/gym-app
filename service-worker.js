@@ -1,4 +1,4 @@
-// Gym-App 1.11.1 – 2026-12-24 (Balken-Fix für Safari)
+// Gym-App 1.11.2 – 2026-12-25
 // Offline-Betrieb: Alle App-Dateien werden beim ersten Laden zwischengespeichert.
 // Danach startet die App komplett ohne Internet. Updates werden geladen, sobald wieder Internet da ist.
 self.importScripts('./service-worker-assets.js');
@@ -40,4 +40,4 @@ async function onFetch(event) {
     }
     return cached || fetch(event.request);
 }
-/* Manifest version: tX2pyLSn */
+/* Manifest version: kN9mzL+C */
