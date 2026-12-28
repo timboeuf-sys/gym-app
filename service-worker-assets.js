@@ -25,15 +25,15 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-hJ\/QKRSuMbO+whK+dUcSg3kayVlmUBXy5hR1B9xwE\/k=",
+      "hash": "sha256-91b0xSf9VJOua4JTWQ7qAKkw2rqSdjmslUJESsjBcp4=",
       "url": "_framework\/blazor.boot.json"
     },
     {
-      "hash": "sha256-q0eJulCCoo6DwXLQOWIs52ndy\/LidDooD8MyAM65VBA=",
+      "hash": "sha256-Kt6WNnyWcKmnvtNiOxntX7xn12gxXLcMYwY729VLetw=",
       "url": "_framework\/GymApp.Core.wasm"
     },
     {
-      "hash": "sha256-++dIrddL4UdvhU6Pqnu\/tcAZNVg+UHTFWE+E68xgrl8=",
+      "hash": "sha256-N54r6UGbdmagPsH3ZD\/bJPVkfZv69XEqd0GcpdAB9EM=",
       "url": "_framework\/GymApp.Web.wasm"
     },
     {
@@ -109,7 +109,7 @@
       "url": "_framework\/System.Console.wasm"
     },
     {
-      "hash": "sha256-asx60OUY3RnW8pX3nctxQexzEgE6lU9lZfj96FARC\/4=",
+      "hash": "sha256-KOA9lTk\/Edj4FgkQSnTQd4CL9gJz\/QJUdiMiHwUagPY=",
       "url": "_framework\/System.Linq.wasm"
     },
     {
@@ -117,7 +117,7 @@
       "url": "_framework\/System.Memory.wasm"
     },
     {
-      "hash": "sha256-39cxYK4hTzRYM+32JC5qVUwYQzYa1eu0sC+kJrs4avs=",
+      "hash": "sha256-6EEYFr33JDjlXoDdsGPJcbO4SsiByij0Y98clCOGms4=",
       "url": "_framework\/System.Private.CoreLib.wasm"
     },
     {
@@ -1993,5 +1993,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "6AYMAZBy"
+  "version": "+rezVqMC"
 };
