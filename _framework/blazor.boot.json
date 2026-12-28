@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "GymApp.Web",
   "resources": {
-    "hash": "sha256-VOtYjW8yWGNG2WnKl3HAND3TOrQsPzmbWDVwoyzP1J4=",
+    "hash": "sha256-apL1zUN7I4fQLsL+z77FYMJNTqiONhRB9F/L5AhdUC4=",
     "jsModuleNative": {
       "dotnet.native.8.0.34.cism9v9sh3.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
@@ -16,7 +16,7 @@
     },
     "assembly": {
       "GymApp.Core.wasm": "sha256-Kt6WNnyWcKmnvtNiOxntX7xn12gxXLcMYwY729VLetw=",
-      "GymApp.Web.wasm": "sha256-N54r6UGbdmagPsH3ZD/bJPVkfZv69XEqd0GcpdAB9EM=",
+      "GymApp.Web.wasm": "sha256-S57KuFp7C9JbEgN0yErZjGtf0Fc8HPr2/VR90+hw6+c=",
       "Microsoft.AspNetCore.Components.wasm": "sha256-Vic65foxDIglyh24ytLiV2M7gwPW4bObcJrWnDa+dZA=",
       "Microsoft.AspNetCore.Components.Web.wasm": "sha256-Sq5X+TzPjHeOrjnbYNzuGFNJ7N9MNodP967868f7RjQ=",
       "Microsoft.AspNetCore.Components.WebAssembly.wasm": "sha256-pd6/Lab1xOxLQQWO4updpXqTd+e186uCNMy3S3wIcs8=",

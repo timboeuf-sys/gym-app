@@ -536,7 +536,7 @@ window.gym = (function () {
             const panel = e.target.closest && e.target.closest('.sheet-panel');
             if (panel) {
                 const r = panel.getBoundingClientRect();
-                if (t.clientY - r.top < 38) sh = { panel, y0: t.clientY, y: t.clientY, hist: [[performance.now(), t.clientY]], on: false };
+                if (t.clientY - r.top < 38) sh = { panel, y0: t.clientY, y: t.clientY, hist: [[e.timeStamp, t.clientY]], on: false };
                 return;
             }
             const app = document.querySelector('.app');
@@ -564,7 +564,7 @@ window.gym = (function () {
                 if (!sh.on && dy > 6) sh.on = true;
                 if (!sh.on) return;
                 e.preventDefault();
-                sh.y = t.clientY; sh.hist.push([performance.now(), t.clientY]); if (sh.hist.length > 6) sh.hist.shift();
+                sh.y = t.clientY; sh.hist.push([e.timeStamp, t.clientY]); if (sh.hist.length > 16) sh.hist.shift();
                 sh.panel.style.transition = 'none';
                 sh.panel.style.transform = `translateY(${Math.max(0, dy)}px)`;
                 return;
@@ -612,7 +612,7 @@ window.gym = (function () {
                     if (pd.rb) { pd.rb.style.transition = 'none'; pd.rb.style.willChange = 'transform'; pd.rb.style.animation = 'none'; }   // Einblend-Animation nicht erneut abspielen
                 }
                 e.preventDefault();
-                pd.y = t.clientY; pd.hist.push([performance.now(), t.clientY]); if (pd.hist.length > 6) pd.hist.shift();
+                pd.y = t.clientY; pd.hist.push([e.timeStamp, t.clientY]); if (pd.hist.length > 16) pd.hist.shift();
                 // Die ersten Pixel sanft aufholen, danach exakt unter dem Finger (1:1)
                 const raw = Math.max(0, dy - pd.off);
                 const d = raw + pd.off * Math.min(1, raw / 40);
@@ -635,20 +635,30 @@ window.gym = (function () {
                 sw.phase = 'drag'; sw.w = window.innerWidth; sw.cur = document.getElementById('page');
             }
             e.preventDefault();
-            sw.x = t.clientX; sw.hist.push([performance.now(), t.clientX]); if (sw.hist.length > 6) sw.hist.shift();
+            sw.x = t.clientX; sw.hist.push([e.timeStamp, t.clientX]); if (sw.hist.length > 16) sw.hist.shift();
             const d = Math.max(0, dx), p = Math.min(1, d / sw.w);
             if (sw.cur) { sw.cur.style.transition = 'none'; sw.cur.style.transform = `translateX(${d}px)`; sw.cur.style.boxShadow = '-12px 0 32px rgba(0,0,0,.38)'; }
             const pk = document.getElementById('page-peek');
             if (pk) { pk.style.transition = 'none'; pk.style.transform = `translateX(${-28 + 28 * p}%)`; pk.style.filter = `brightness(${0.72 + 0.28 * p})`; }
         }, { passive: false });
 
-        const speed = h => { if (h.length < 2) return 0; const a = h[0], b = h[h.length - 1]; return (b[1] - a[1]) / Math.max(1, b[0] - a[0]); };
+        // Tempo beim Loslassen (px/ms): nur die letzten 100 ms bis zum Abheben zählen. Steht der Finger,
+        // kommen keine Bewegungen mehr – dann ist das Tempo 0 und nicht das von vor der Pause.
+        const speed = (h, tEnd) => {
+            const w = h.filter(x => tEnd - x[0] <= 100);
+            if (w.length < 2) return 0;
+            return (w[w.length - 1][1] - w[0][1]) / Math.max(1, tEnd - w[0][0]);
+        };
+        // Wie bei Apple („Designing Fluid Interfaces“): Wo käme die Seite mit diesem Schwung zum Stehen?
+        // Bremsrate 0,998 je ms wie UIScrollView → Auslaufweg ≈ 499 ms · Tempo.
+        const project = v => v * 0.998 / (1 - 0.998);
 
-        const end = () => {
+        const end = e => {
+            const tEnd = e.timeStamp, cancelled = e.type === 'touchcancel';
             if (sh) {
                 const s = sh; sh = null;
                 if (!s.on) return;
-                const dy = s.y - s.y0, v = speed(s.hist);
+                const dy = s.y - s.y0, v = speed(s.hist, tEnd);
                 if (dy > 110 || (v > 0.55 && dy > 30)) {
                     const bd = s.panel.closest('.ov-backdrop');
                     s.panel.style.transition = `transform .24s ${EASE}`;
@@ -685,8 +695,10 @@ window.gym = (function () {
                 const s = pd; pd = null;
                 if (s.phase !== 'drag') return;
                 flush();
-                const v = speed(s.hist), d = s.d;   // v in px/ms, positiv = nach unten
-                const commit = d > Math.min(150, s.h * 0.2) || (v > 0.45 && d > 30);
+                const v = speed(s.hist, tEnd), d = s.d;   // v in px/ms, positiv = nach unten
+                // Minimieren nur, wenn die Seite (mit Schwung weitergedacht) näher am unteren Ende landet als oben:
+                // stehen geblieben → erst ab der Bildschirmmitte, mit Schwung schon nach kurzem Weg.
+                const commit = !cancelled && d > 24 && d + project(v) > s.h / 2;
                 const cur = s.cur, dim = s.dim, rb = s.rb;
                 const reset = () => {
                     if (dim) { dim.style.transition = ''; dim.style.opacity = ''; }
@@ -703,18 +715,19 @@ window.gym = (function () {
                     haptic();
                     setTimeout(() => { clear(document.getElementById('page-peek')); try { dotnetRef.invokeMethod('SwipeCommit'); } catch (_) { } reset(); }, ms + 20);
                 } else {
-                    const tr = 'transform .36s cubic-bezier(.25,1,.4,1)';
+                    const ms = Math.round(360 + Math.min(140, d * 0.35));   // langer Weg zurück = etwas ruhiger
+                    const tr = `transform ${ms}ms cubic-bezier(.25,1,.4,1)`;
                     cur.style.transition = tr; cur.style.transform = 'translate3d(0,0,0)';
                     if (rb) { rb.style.transition = tr; rb.style.transform = 'translate3d(0,0,0)'; }
-                    if (dim) { dim.style.transition = 'opacity .36s ease-out'; dim.style.opacity = '1'; }
-                    setTimeout(() => { clear(cur); try { dotnetRef.invokeMethod('SwipeCancel'); } catch (_) { } reset(); }, 380);
+                    if (dim) { dim.style.transition = `opacity ${ms}ms ease-out`; dim.style.opacity = '1'; }
+                    setTimeout(() => { clear(cur); try { dotnetRef.invokeMethod('SwipeCancel'); } catch (_) { } reset(); }, ms + 20);
                 }
                 return;
             }
             if (!sw) return;
             const s = sw; sw = null;
             if (s.phase !== 'drag') return;
-            const dx = s.x - s.x0, v = speed(s.hist);
+            const dx = s.x - s.x0, v = speed(s.hist, tEnd);
             let commit = dx > s.w * 0.33 || (v > 0.45 && dx > 30);
             if (commit) { try { commit = dotnetRef.invokeMethod('SwipeCheck'); } catch (_) { commit = false; } }
             const cur = s.cur, pk = document.getElementById('page-peek');

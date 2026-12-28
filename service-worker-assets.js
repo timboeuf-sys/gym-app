@@ -25,7 +25,7 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-91b0xSf9VJOua4JTWQ7qAKkw2rqSdjmslUJESsjBcp4=",
+      "hash": "sha256-AhzX40S+erufEmq25l6XxJLZNH3GPoTQWGSSANQmU7o=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -33,7 +33,7 @@
       "url": "_framework\/GymApp.Core.wasm"
     },
     {
-      "hash": "sha256-N54r6UGbdmagPsH3ZD\/bJPVkfZv69XEqd0GcpdAB9EM=",
+      "hash": "sha256-S57KuFp7C9JbEgN0yErZjGtf0Fc8HPr2\/VR90+hw6+c=",
       "url": "_framework\/GymApp.Web.wasm"
     },
     {
@@ -1985,7 +1985,7 @@
       "url": "index.html"
     },
     {
-      "hash": "sha256-OcVCWg60blToDjtFC2CBz4CGb\/KaTqldl2OEFIQjB98=",
+      "hash": "sha256-cLyc\/e3D6Hkp0W9RycJlKK2hMAekoMEPpedrhq0zvqg=",
       "url": "js\/gym.js"
     },
     {
@@ -1993,5 +1993,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "+rezVqMC"
+  "version": "TSNARZhx"
 };
