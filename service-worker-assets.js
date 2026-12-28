@@ -1985,7 +1985,7 @@
       "url": "index.html"
     },
     {
-      "hash": "sha256-cLyc\/e3D6Hkp0W9RycJlKK2hMAekoMEPpedrhq0zvqg=",
+      "hash": "sha256-ef3GwFgVvVgrH0O7KhSpVZB8nshva4ZAjtqnaf80xL8=",
       "url": "js\/gym.js"
     },
     {
@@ -1993,5 +1993,5 @@
       "url": "manifest.webmanifest"
     }
   ],
-  "version": "TSNARZhx"
+  "version": "vUAg4kZS"
 };

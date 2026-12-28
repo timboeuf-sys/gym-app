@@ -650,8 +650,10 @@ window.gym = (function () {
             return (w[w.length - 1][1] - w[0][1]) / Math.max(1, tEnd - w[0][0]);
         };
         // Wie bei Apple („Designing Fluid Interfaces“): Wo käme die Seite mit diesem Schwung zum Stehen?
-        // Bremsrate 0,998 je ms wie UIScrollView → Auslaufweg ≈ 499 ms · Tempo.
-        const project = v => v * 0.998 / (1 - 0.998);
+        // iOS rechnet beim Scrollen mit ≈ 499 ms · Tempo; hier bewusst weniger, damit es echten Schwung braucht.
+        const PULL_LINE = 0.62;    // erst unterhalb von 62 % der Höhe minimiert es ohne Schwung
+        const PULL_COAST = 350;    // Auslaufweg in ms · Tempo (kleiner = mehr Schwung nötig)
+        const project = v => v * PULL_COAST;
 
         const end = e => {
             const tEnd = e.timeStamp, cancelled = e.type === 'touchcancel';
@@ -696,9 +698,9 @@ window.gym = (function () {
                 if (s.phase !== 'drag') return;
                 flush();
                 const v = speed(s.hist, tEnd), d = s.d;   // v in px/ms, positiv = nach unten
-                // Minimieren nur, wenn die Seite (mit Schwung weitergedacht) näher am unteren Ende landet als oben:
-                // stehen geblieben → erst ab der Bildschirmmitte, mit Schwung schon nach kurzem Weg.
-                const commit = !cancelled && d > 24 && d + project(v) > s.h / 2;
+                // Minimieren nur, wenn die Seite (mit Schwung weitergedacht) unter der Linie landet:
+                // stehen geblieben → erst weit unten, mit kräftigem Schwung schon nach kurzem Weg.
+                const commit = !cancelled && d > 24 && d + project(v) > s.h * PULL_LINE;
                 const cur = s.cur, dim = s.dim, rb = s.rb;
                 const reset = () => {
                     if (dim) { dim.style.transition = ''; dim.style.opacity = ''; }

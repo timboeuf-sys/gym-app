@@ -40,4 +40,4 @@ async function onFetch(event) {
     }
     return cached || fetch(event.request);
 }
-/* Manifest version: TSNARZhx */
+/* Manifest version: vUAg4kZS */
