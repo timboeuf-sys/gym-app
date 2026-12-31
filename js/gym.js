@@ -243,7 +243,7 @@ window.gym = (function () {
 
     // ---- Sonstiges
     let dotnetRef = null;
-    function register(ref) { dotnetRef = ref; initGestures(); initTabbar(); initLive(); initPress(); initSlide(); setTimeout(heal, 300); setTimeout(heal, 1500); if (updatePending) notifyUpdate(); }
+    function register(ref) { dotnetRef = ref; initGestures(); initTabbar(); initLive(); initPress(); initSlide(); initSearch(); setTimeout(heal, 300); setTimeout(heal, 1500); if (updatePending) notifyUpdate(); }
 
     // ---- iOS-Fehler bei Home-Bildschirm-Apps (beide kosten genau die Höhe der Statusleiste):
     // 1. Kaltstart: mit height:100% bekommt die App zu wenig Höhe, darunter zeichnet WebKit nichts.
@@ -339,42 +339,49 @@ window.gym = (function () {
         } catch { }
     }
 
-    // ---- Knöpfe geben beim Antippen nach und federn zurück (überall gleich). Über die Web-Animations-API und die
-    //      Eigenschaft „scale“, damit nichts mit transform/transition der Elemente oder Blazor kollidiert.
+    // ---- Knöpfe geben beim Antippen ruhig nach (überall wie „Workout läuft“): hier wird nur data-press gesetzt,
+    //      die Bewegung macht CSS (transform). Kein Nachfedern. Auch ganz kurzes Tippen bleibt kurz sichtbar.
     function initPress() {
-        if (initPress.done || !Element.prototype.animate) return;
+        if (initPress.done) return;
         initPress.done = true;
-        const calm = matchMedia('(prefers-reduced-motion: reduce)');
-        const SPRING = 'cubic-bezier(.3,1.7,.5,1)';
         let p = null;
-        const amount = el => {
-            if (el.classList.contains('check')) return .82;
-            return Math.min(.975, Math.max(.86, 1 - 8 / (el.offsetWidth || 1)));   // rund 8 px schmaler, egal wie groß
-        };
-        const push = () => { if (p && !p.anim) p.anim = p.el.animate([{ scale: '1' }, { scale: String(p.s) }], { duration: 130, easing: 'ease-out', fill: 'forwards' }); };
+        const off = (el, ms) => setTimeout(() => { if (!p || p.el !== el) el.removeAttribute('data-press'); }, ms);
+        const on = () => { if (p && !p.t) { p.t = performance.now(); p.el.setAttribute('data-press', ''); } };
         const release = tapped => {
             if (!p) return;
-            const { el, s, anim, timer } = p; p = null; clearTimeout(timer);
-            if (anim) {
-                const now = getComputedStyle(el).scale; anim.cancel();
-                const from = parseFloat(now) || 1;
-                // sehr kurz gedrückt: erst noch ganz eindrücken, dann zurückfedern
-                if (tapped && from > s + .01) el.animate([{ scale: String(from), easing: 'ease-out' }, { scale: String(s), offset: .28, easing: SPRING }, { scale: '1' }], { duration: 330 });
-                else el.animate([{ scale: String(from) }, { scale: '1' }], { duration: 280, easing: SPRING });
-            } else if (tapped) el.animate([{ scale: '1', easing: 'ease-out' }, { scale: String(s), offset: .3, easing: SPRING }, { scale: '1' }], { duration: 340 });
+            if (tapped) on();
+            const { el, t, timer } = p; p = null; clearTimeout(timer);
+            if (t) off(el, tapped ? Math.max(0, 130 - (performance.now() - t)) : 0);
         };
         document.addEventListener('pointerdown', e => {
             release(false);
-            if (calm.matches || !e.isPrimary || e.button > 0 || !e.target.closest) return;
+            if (!e.isPrimary || e.button > 0 || !e.target.closest) return;
             const el = e.target.closest('button, a.btn, label.btn');
             if (!el || el.disabled || el.closest('.tabbar, .story, .swipe-del') || el.offsetHeight > 320) return;
             // .press-in: nur der Inhalt wird kleiner, die Tippfläche bleibt (sonst rutscht der Rand unter dem Finger weg)
-            p = { el: el.querySelector(':scope > .press-in') || el, s: amount(el), x: e.clientX, y: e.clientY, anim: null, timer: 0 };
-            p.timer = setTimeout(push, 55);   // kurz warten: könnte ein Scrollen werden
+            p = { el: el.querySelector(':scope > .press-in') || el, x: e.clientX, y: e.clientY, t: 0, timer: 0 };
+            p.timer = setTimeout(on, 50);   // kurz warten: könnte ein Scrollen werden
         }, true);
         document.addEventListener('pointermove', e => { if (p && (Math.abs(e.clientX - p.x) > 10 || Math.abs(e.clientY - p.y) > 10)) release(false); }, { capture: true, passive: true });
         document.addEventListener('pointerup', () => release(true), true);
         document.addEventListener('pointercancel', () => release(false), true);
+    }
+
+    // ---- Suche auf der Startseite: öffnen/schließen ohne Neuzeichnen der Liste, bewegt wird nur per transform/opacity
+    function initSearch() {
+        if (initSearch.done) return;
+        initSearch.done = true;
+        document.addEventListener('click', e => {
+            const b = e.target.closest ? e.target.closest('.srch-btn') : null;
+            if (!b) return;
+            const ph = b.closest('.ph'), inp = ph && ph.querySelector('.srch-inp');
+            if (!inp) return;
+            const open = ph.classList.toggle('searching');
+            b.title = open ? 'Suche schließen' : 'Suchen';
+            if (open) { inp.focus({ preventScroll: true }); return; }
+            inp.blur();
+            if (inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+        });
     }
 
     // ---- Fenster (Menüs, Dialoge): gedrückt halten und über die Knöpfe wischen – der unter dem Finger leuchtet,

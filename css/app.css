@@ -117,7 +117,6 @@ a { color: var(--accent); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 12px;
     font-weight: 650; font-size: 15px; background: var(--surface2); color: var(--text); border: 1px solid var(--line); white-space: nowrap; }
-.btn:active { opacity: .75; }
 .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 .btn.success { background: var(--success); color: #fff; border-color: transparent; }
 .btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
@@ -258,9 +257,8 @@ select.inp { background-image: linear-gradient(45deg, transparent 50%, var(--mut
 .action { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 12px; border-radius: 12px; background: var(--surface2); font-size: 16px; font-weight: 600; margin-top: 6px; text-align: left; }
 .action.danger { color: var(--danger); }
 /* Knopf unter dem Finger in Fenstern (initSlide in gym.js) */
-.action, .dialog .btn, .sheet-panel .btn { transition: background-color .16s ease, color .16s ease, scale .2s cubic-bezier(.3,1.5,.5,1), filter .16s; }
-[data-hot] { scale: .97; filter: brightness(1.18); }
-.action[data-hot] { background: var(--accent); color: var(--on-accent); filter: none; }
+[data-hot] { transform: scale(.98); filter: brightness(1.18); }
+.action[data-hot] { background: var(--accent); color: var(--on-accent); filter: none; opacity: 1; }
 .action[data-hot] .ck { color: inherit; }
 .action.danger[data-hot] { background: var(--danger); color: #fff; }
 .action:disabled { opacity: .4; }
@@ -461,13 +459,14 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 .ov-backdrop.closing .dialog { animation: alertOut .2s ease forwards; }
 .grabber { cursor: grab; }
 
-/* Antippen: Buttons federn leicht */
-.btn, .chip, .dash-tile, .ml-circ, .ml-mid, .ibtn, .check, .post-acts .ibtn { transition: transform .22s cubic-bezier(.3,1.7,.5,1), background-color .25s, color .25s, opacity .15s; }
-/* Das Eindrücken selbst macht initPress() in gym.js – für alle Knöpfe, auch bei ganz kurzem Tippen sichtbar */
-.chip:active, .dash-tile:active, .ml-mid:active, .lh-min:active { opacity: .9; }
+/* Antippen: überall die gleiche ruhige Reaktion wie bei „Workout läuft“ (data-press setzt initPress in gym.js), kein Nachfedern */
+button, .btn, .press-in { transition: transform .2s ease-out, opacity .2s ease-out, background-color .25s, color .25s, border-color .25s; }
+.chip, .seg button, .utabs button, .mini-body, .check { transition: transform .2s ease-out, opacity .2s ease-out, background-color .25s, color .25s, border-color .25s; }
+[data-press] { transform: scale(.96); opacity: .85; }
+.start-empty[data-press], .btn.block[data-press], .btn.grow[data-press], .add-set[data-press], .action[data-press], .list-item[data-press], .post-main[data-press], .wl-row[data-press], .pk-main[data-press], .collapse-head[data-press] { transform: scale(.98); }
+.ibtn[data-press], .circ[data-press], .ml-circ[data-press], .check[data-press] { transform: scale(.9); }
 .ml-mid, .collapse-head, .folder-head { transform-origin: left center; }
 .set-r { transition: background-color .3s ease; }
-.chip { transition: background-color .25s, border-color .25s, color .25s, transform .22s cubic-bezier(.3,1.7,.5,1); }
 .toggle::after { transition: left .3s cubic-bezier(.3,1.5,.5,1); }
 
 /* Startseite: Karten blenden beim Öffnen weich ein */
@@ -507,14 +506,13 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 /* Live-Training 1.6: Kopf mit Fortschritt, Dauer beim Scrollen, Wischen zum Löschen, Platz unter der Pausenleiste */
 .live-head { padding-bottom: 10px; }
 .press-in { display: flex; align-items: center; gap: 10px; transform-origin: left center; }
-.lh-min { flex: 1; min-width: 0; margin: -6px 14px -6px -6px; padding: 6px; border-radius: 27px; text-align: left; transition: opacity .15s; }
-.lh-min .circ svg { transition: transform .25s cubic-bezier(.3,1.7,.5,1); }
-.lh-min:active .circ svg { transform: translateY(3px); }
-.lh-title { display: grid; flex: 1; }
-.lh-title > span { grid-area: 1 / 1; white-space: nowrap; transition: opacity .22s ease, transform .3s cubic-bezier(.25,1,.4,1); }
-.live-head .t-dur { opacity: 0; transform: translateY(12px); }
-.live-head.scrolled .t-def { opacity: 0; transform: translateY(-12px); }
-.live-head.scrolled .t-dur { opacity: 1; transform: none; }
+.lh-min { flex: 1; min-width: 0; margin: -6px 14px -6px -6px; padding: 6px; border-radius: 27px; text-align: left; }
+.lh-title { flex: 1; white-space: nowrap; }
+.live-head .t-dur { display: none; }
+.live-head.scrolled .t-def { display: none; }
+.live-head.scrolled .t-dur { display: inline-block; animation: titleIn .22s ease-out; }
+.live-head:not(.scrolled) .t-def { display: inline-block; }
+@keyframes titleIn { from { opacity: 0; transform: translateY(6px); } }
 .live-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: transparent; }
 .live-prog > div { height: 100%; background: var(--accent); border-radius: 0 2px 2px 0; transition: width .45s cubic-bezier(.3,1,.4,1); }
 .live-stats { margin: 6px 2px 4px; }
@@ -555,23 +553,28 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 .utabs button { position: relative; flex: 1 1 auto; padding: 10px 4px 12px; font-size: 15px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color .2s; }
 .utabs button.on { color: var(--accent); }
 .utabs { position: relative; }
-.utabs .ut-line { top: auto; bottom: -1px; height: 3px; border-radius: 2px; box-shadow: none; pointer-events: none; }
+.utabs .ut-line { transition: transform .34s cubic-bezier(.25,1,.4,1), width .34s cubic-bezier(.25,1,.4,1); top: auto; bottom: -1px; height: 3px; border-radius: 2px; box-shadow: none; pointer-events: none; }
 .tab-in.from-r { animation: tabFromR .32s cubic-bezier(.25,1,.4,1); }
 .tab-in.from-l { animation: tabFromL .32s cubic-bezier(.25,1,.4,1); }
 @keyframes tabFromR { from { transform: translateX(28px); opacity: 0; } }
 @keyframes tabFromL { from { transform: translateX(-28px); opacity: 0; } }
 
-/* Suche auf der Startseite: fährt rechts aus der Lupe heraus */
-.srch { height: 0; opacity: 0; overflow: hidden; transition: height .34s cubic-bezier(.25,1,.4,1), opacity .2s ease; }
-.srch.open { height: 58px; opacity: 1; }
-.srch-in { display: flex; align-items: center; gap: 8px; width: 100%; height: 46px; padding: 0 14px; border-radius: 23px; background: var(--surface); border: 1px solid var(--line); color: var(--muted);
-    clip-path: inset(0 52px 0 calc(100% - 98px) round 23px); transition: clip-path .4s cubic-bezier(.25,1,.4,1); }
-.srch.open .srch-in { clip-path: inset(0 0 0 0 round 23px); }
+/* Suche auf der Startseite: fährt aus der Lupe nach links über den Titel. Nichts verschiebt sich, nur transform/opacity. */
+.ph.has-srch { position: relative; }
+.ph.has-srch h1, .ph.has-srch .cloud-badge { transition: opacity .14s ease-out; }
+.ph.searching h1, .ph.searching .cloud-badge { opacity: 0; pointer-events: none; }
+.srch { position: absolute; left: 0; right: 102px; top: 50%; height: 44px; margin-top: -22px; pointer-events: none; }
+.srch-bg { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; }
+.srch-bg::before { content: ""; position: absolute; inset: 0; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); transform: translate3d(101%,0,0); transition: transform .3s cubic-bezier(.25,1,.4,1); }
+.srch-in { position: relative; display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 14px; color: var(--muted); opacity: 0; transition: opacity .1s ease-out; }
 .srch-inp { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: none; color: var(--text); font-size: 16px; }
+.searching .srch { pointer-events: auto; }
+.searching .srch-bg::before { transform: none; }
+.searching .srch-in { opacity: 1; transition: opacity .18s ease-out .12s; }
 .srch-btn { display: inline-grid; }
-.srch-btn > span { grid-area: 1 / 1; display: grid; place-items: center; transition: transform .34s cubic-bezier(.3,1.4,.5,1), opacity .18s; }
-.srch-btn > span + span, .srch-btn.on > span:first-child { opacity: 0; transform: rotate(-90deg) scale(.5); }
-.srch-btn.on > span + span { opacity: 1; transform: none; }
+.srch-btn > span { grid-area: 1 / 1; display: grid; place-items: center; transition: opacity .15s ease-out; }
+.srch-btn > span + span, .searching .srch-btn > span:first-child { opacity: 0; }
+.searching .srch-btn > span + span { opacity: 1; }
 .ex-hero { position: relative; }
 .hero-cam { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; overflow: hidden; cursor: pointer; }
 .hero-cam input { position: absolute; inset: 0; opacity: 0; }
