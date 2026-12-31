@@ -506,14 +506,14 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 .live-stats { margin: 6px 2px 4px; }
 .dock-space { height: calc(var(--dock) + 30px); }
 .swipe { position: relative; overflow: hidden; border-radius: 9px; margin-top: 2px; touch-action: pan-y; }
-.swipe .set-r { margin-top: 0; position: relative; z-index: 1; background: var(--bg); transform: translateX(var(--sx, 0px)); transition: transform .28s cubic-bezier(.3,1.1,.4,1), background .25s ease; }
+.swipe .set-r { margin-top: 0; position: relative; z-index: 1; background: var(--bg); }
 .swipe .set-r.done { background: linear-gradient(rgba(52,199,89,.30), rgba(52,199,89,.30)), var(--bg); }
-.swipe.dragging .set-r { transition: none; }
-.swipe-del { position: absolute; inset: 0 0 0 auto; width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 18px; background: var(--danger); color: #fff; font-weight: 650; font-size: 15px; z-index: 0; }
-.swipe.armed .swipe-del { padding-right: 26px; }
-.swipe.removing { animation: rowOut .26s ease .18s forwards; }
-@keyframes rowOut { to { max-height: 0; opacity: 0; } }
-.swipe { max-height: 80px; }
+.swipe-del { position: absolute; inset: 0 0 0 9px; background: var(--danger); color: #fff; z-index: 0; visibility: hidden; }
+.swipe.sliding .swipe-del { visibility: visible; }
+.swipe.sliding .set-r, .swipe.sliding .sd-lbl { will-change: transform; }
+.sd-lbl { position: absolute; top: 0; bottom: 0; right: 0; width: 92px; display: flex; align-items: center; justify-content: center; }
+.sd-lbl > span { display: flex; align-items: center; gap: 5px; font-weight: 650; font-size: 15px; white-space: nowrap; transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
+.swipe.armed .sd-lbl > span { transform: scale(1.18); }
 .restbar.over .time { color: var(--warn); }
 .restbar.over .progress > div { background: var(--warn); animation: overPulse 1.6s ease-in-out infinite; }
 @keyframes overPulse { 50% { opacity: .45; } }

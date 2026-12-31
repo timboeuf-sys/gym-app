@@ -361,53 +361,91 @@ window.gym = (function () {
         }, true);
         document.addEventListener('focusout', e => { if (e.target instanceof HTMLInputElement) e.target._selOnce = false; });
 
-        // Wischen zum Löschen
-        let sw = null, suppress = false;
-        const DEL = 92;
-        const closeOpen = (except) => document.querySelectorAll('.swipe.open').forEach(x => { if (x !== except) { x.classList.remove('open'); x.style.setProperty('--sx', '0px'); } });
-        document.addEventListener('pointerdown', e => {
-            const row = e.target.closest ? e.target.closest('.swipe') : null;
-            if (!row || e.target.closest('.swipe-del')) { if (!row) closeOpen(null); return; }
-            closeOpen(row);
-            sw = { row, x0: e.clientX, y0: e.clientY, base: row.classList.contains('open') ? -DEL : 0, dx: 0, active: false, id: e.pointerId };
-        }, true);
-        document.addEventListener('pointermove', e => {
-            if (!sw || e.pointerId !== sw.id) return;
-            const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
-            if (!sw.active) {
-                if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
-                if (Math.abs(dx) < 10) return;
-                sw.active = true; sw.row.classList.add('dragging');
-                if (document.activeElement && sw.row.contains(document.activeElement)) document.activeElement.blur();
-            }
-            const w = sw.row.offsetWidth;
-            let x = Math.min(0, sw.base + dx);
-            if (x < -w) x = -w;
-            sw.dx = x;
-            sw.row.style.setProperty('--sx', x.toFixed(1) + 'px');
-            sw.row.classList.toggle('armed', x < -w * 0.5);
-            if (e.cancelable) e.preventDefault();
-        }, { capture: true, passive: false });
-        const end = () => {
-            if (!sw) return;
-            const s = sw; sw = null;
-            if (!s.active) return;
-            suppress = true; setTimeout(() => { suppress = false; }, 350);
-            s.row.classList.remove('dragging');
-            const w = s.row.offsetWidth;
-            if (s.dx < -w * 0.5) {
-                haptic();
-                s.row.classList.add('removing');
-                s.row.style.setProperty('--sx', -w + 'px');
-                setTimeout(() => { const b = s.row.querySelector('.swipe-del'); s.row.classList.remove('armed'); if (b) b.click(); }, 210);
-            } else if (s.dx < -DEL * 0.55) {
-                s.row.classList.add('open'); s.row.classList.remove('armed'); s.row.style.setProperty('--sx', -DEL + 'px');
-            } else {
-                s.row.classList.remove('open', 'armed'); s.row.style.setProperty('--sx', '0px');
-            }
+        // Satz nach links wischen = Löschen. Gleiche Technik wie beim Herunterziehen des Trainings: 1:1 am Finger,
+        // nur transform auf einer eigenen Ebene, höchstens ein Schreibvorgang pro Bild.
+        let sw = null, raf = 0, suppress = false;
+        const DEL = 92, CURVE = 'cubic-bezier(.25,1,.4,1)';
+        const parts = row => ({ row, set: row.querySelector('.set-r'), lbl: row.querySelector('.sd-lbl') });
+        const paint = (q, x) => {
+            const r = -x;                                            // sichtbare rote Breite
+            q.set.style.transform = `translate3d(${x}px,0,0)`;
+            // Beschriftung bleibt mittig in der roten Fläche und wächst mit, so ist sie nie abgeschnitten
+            const k = Math.max(.4, Math.min(1, r / DEL));
+            q.lbl.style.transform = `translate3d(${(DEL - r) / 2}px,0,0) scale(${k})`;
+            q.lbl.style.opacity = Math.max(0, Math.min(1, (r - 14) / 40));
         };
-        document.addEventListener('pointerup', end, true);
-        document.addEventListener('pointercancel', end, true);
+        const flushRow = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } if (sw && sw.active) paint(sw, sw.x); };
+        const glide = (q, x, ms) => {
+            q.set.style.transition = `transform ${ms}ms ${CURVE}`;
+            q.lbl.style.transition = `transform ${ms}ms ${CURVE}, opacity ${ms}ms ${CURVE}`;
+            paint(q, x);
+        };
+        const closeRow = row => {
+            const q = parts(row); row.classList.remove('open', 'armed'); glide(q, 0, 340);
+            clearTimeout(row._t);
+            row._t = setTimeout(() => {
+                row.classList.remove('sliding');
+                [q.set, q.lbl].forEach(el => { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; });
+            }, 360);
+        };
+        const closeOpen = except => document.querySelectorAll('.swipe.open').forEach(x => { if (x !== except) closeRow(x); });
+        const rowDown = (target, x, y) => {
+            const row = target.closest ? target.closest('.swipe') : null;
+            closeOpen(row);
+            if (!row || target.closest('.swipe-del') || row.classList.contains('gone')) return;
+            sw = Object.assign(parts(row), { x0: x, y0: y, base: row.classList.contains('open') ? -DEL : 0, x: 0, active: false, hist: [] });
+        };
+        const rowMove = (x, y, e) => {
+            if (!sw) return;
+            if (!sw.active) {
+                const dx = x - sw.x0, dy = y - sw.y0;
+                if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { sw = null; return; }
+                if (Math.abs(dx) < 8) return;
+                if (dx > 0 && !sw.base) { sw = null; return; }       // nach rechts gibt es nichts zu öffnen
+                sw.active = true; sw.x0 = x; sw.w = sw.row.offsetWidth;   // ab hier zählen, damit nichts springt
+                clearTimeout(sw.row._t);
+                sw.row.classList.add('sliding');
+                sw.set.style.transition = 'none'; sw.lbl.style.transition = 'none';
+            }
+            if (e.cancelable) e.preventDefault();
+            sw.x = Math.max(-sw.w, Math.min(0, sw.base + x - sw.x0));
+            sw.hist.push([e.timeStamp, x]); if (sw.hist.length > 16) sw.hist.shift();
+            sw.row.classList.toggle('armed', -sw.x > sw.w * 0.55);
+            if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (sw && sw.active) paint(sw, sw.x); });
+        };
+        const rowUp = (tEnd, cancelled) => {
+            if (!sw) return;
+            flushRow();
+            const s = sw; sw = null;
+            if (!s.active) {
+                if (s.base && !cancelled) { closeRow(s.row); suppress = true; setTimeout(() => { suppress = false; }, 350); }   // Tippen schließt
+                return;
+            }
+            suppress = true; setTimeout(() => { suppress = false; }, 350);
+            const h = s.hist.filter(q => tEnd - q[0] <= 100);
+            const v = h.length < 2 ? 0 : (h[h.length - 1][1] - h[0][1]) / Math.max(1, tEnd - h[0][0]);   // px/ms, negativ = nach links
+            const r = -s.x;
+            // Löschen nur, wenn wirklich weit gezogen wurde; Schwung allein öffnet nur den Knopf
+            if (!cancelled && r > s.w * 0.55 && v < 0.25) {
+                haptic();
+                const row = s.row, ms = Math.round(Math.min(260, Math.max(140, (s.w - r) / Math.max(1, -v))));
+                row.classList.add('gone'); glide(s, -s.w, ms);
+                row.style.height = row.offsetHeight + 'px'; void row.offsetHeight;
+                row.style.transition = `height .24s ${CURVE} ${ms - 40}ms, margin .24s ${CURVE} ${ms - 40}ms, opacity .2s ease ${ms}ms`;
+                row.style.height = '0px'; row.style.marginTop = '0px'; row.style.opacity = '0';
+                setTimeout(() => { const b = row.querySelector('.swipe-del'); if (b) b.click(); }, ms + 215);
+            } else if (!cancelled && r - v * 200 > DEL * 0.55) {
+                s.row.classList.add('open'); s.row.classList.remove('armed'); glide(s, -DEL, 340);
+            } else closeRow(s.row);
+        };
+        document.addEventListener('touchstart', e => { if (e.touches.length > 1) { rowUp(e.timeStamp, true); return; } const t = e.touches[0]; rowDown(e.target, t.clientX, t.clientY); }, { capture: true, passive: true });
+        document.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) rowMove(t.clientX, t.clientY, e); }, { capture: true, passive: false });
+        document.addEventListener('touchend', e => rowUp(e.timeStamp, false), true);
+        document.addEventListener('touchcancel', e => rowUp(e.timeStamp, true), true);
+        // Maus am PC
+        document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) rowDown(e.target, e.clientX, e.clientY); }, true);
+        document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') rowMove(e.clientX, e.clientY, e); }, true);
+        document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') rowUp(e.timeStamp, false); }, true);
         document.addEventListener('click', e => {
             if (suppress && e.target.closest && e.target.closest('.swipe') && !e.target.closest('.swipe-del')) { e.stopPropagation(); e.preventDefault(); }
         }, true);
