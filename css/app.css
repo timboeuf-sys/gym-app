@@ -15,6 +15,10 @@
     --success-soft: rgba(34,197,94,.18); --warn-soft: rgba(245,158,11,.18); --gold-soft: rgba(234,179,8,.2); --overlay: rgba(0,0,0,.4);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Wie in einer richtigen App: Text und Bilder lassen sich nicht markieren/kopieren – nur in Eingabefeldern */
+html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, svg, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
 html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-size: 15px; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
@@ -37,7 +41,7 @@ a { color: var(--accent); }
 /* ---------- Grundlayout ---------- */
 .app { position: fixed; top: 0; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--bg); }
 .layers { position: relative; flex: 1; overflow: hidden; }
-.page-host { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--bg); }
+.page-host { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--bg); }
 .page-host.leaving, .page-host.peek { pointer-events: none; }
 .page-host.peek { transform: translateX(-28%); filter: brightness(.72); }
 .page { padding: calc(var(--safe-top) + 14px) 16px calc(var(--dock, 28px) + var(--safe-bottom)); }
@@ -199,7 +203,6 @@ select.inp { background-image: linear-gradient(45deg, transparent 50%, var(--mut
 .live-stats > div { flex: none; }
 .live-stats .v { white-space: nowrap; }   /* „4.900 kg“ in einer Zeile */
 .mini-body { display: flex; gap: 6px; height: 46px; flex: none; padding: 0; background: none; border: 0; border-radius: 10px; cursor: pointer; transition: transform .15s; }
-.mini-body:active { transform: scale(.92); }
 .mini-body svg { height: 46px; width: auto; }
 .live-body { padding: 4px 14px 36px; }
 .live-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 16px 26px; color: var(--muted); text-align: center; }
@@ -254,6 +257,12 @@ select.inp { background-image: linear-gradient(45deg, transparent 50%, var(--mut
 .sheet-msg { color: var(--muted); font-size: 14px; text-align: center; margin-bottom: 10px; }
 .action { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 12px; border-radius: 12px; background: var(--surface2); font-size: 16px; font-weight: 600; margin-top: 6px; text-align: left; }
 .action.danger { color: var(--danger); }
+/* Knopf unter dem Finger in Fenstern (initSlide in gym.js) */
+.action, .dialog .btn, .sheet-panel .btn { transition: background-color .16s ease, color .16s ease, scale .2s cubic-bezier(.3,1.5,.5,1), filter .16s; }
+[data-hot] { scale: .97; filter: brightness(1.18); }
+.action[data-hot] { background: var(--accent); color: var(--on-accent); filter: none; }
+.action[data-hot] .ck { color: inherit; }
+.action.danger[data-hot] { background: var(--danger); color: #fff; }
 .action:disabled { opacity: .4; }
 .action .ck { margin-left: auto; color: var(--accent); }
 @keyframes up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
@@ -454,10 +463,9 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 
 /* Antippen: Buttons federn leicht */
 .btn, .chip, .dash-tile, .ml-circ, .ml-mid, .ibtn, .check, .post-acts .ibtn { transition: transform .22s cubic-bezier(.3,1.7,.5,1), background-color .25s, color .25s, opacity .15s; }
-.btn:active, .chip:active, .dash-tile:active, .ml-mid:active { transform: scale(.96); opacity: .9; }
-.ml-circ:active { transform: scale(.88); }
-.ibtn:active { transform: scale(.86); }
-.check:active { transform: scale(.82); }
+/* Das Eindrücken selbst macht initPress() in gym.js – für alle Knöpfe, auch bei ganz kurzem Tippen sichtbar */
+.chip:active, .dash-tile:active, .ml-mid:active, .lh-min:active { opacity: .9; }
+.ml-mid, .collapse-head, .folder-head { transform-origin: left center; }
 .set-r { transition: background-color .3s ease; }
 .chip { transition: background-color .25s, border-color .25s, color .25s, transform .22s cubic-bezier(.3,1.7,.5,1); }
 .toggle::after { transition: left .3s cubic-bezier(.3,1.5,.5,1); }
@@ -498,9 +506,15 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 
 /* Live-Training 1.6: Kopf mit Fortschritt, Dauer beim Scrollen, Wischen zum Löschen, Platz unter der Pausenleiste */
 .live-head { padding-bottom: 10px; }
-.live-head .t-dur { display: none; }
-.live-head.scrolled .t-def { display: none; }
-.live-head.scrolled .t-dur { display: inline; }
+.press-in { display: flex; align-items: center; gap: 10px; transform-origin: left center; }
+.lh-min { flex: 1; min-width: 0; margin: -6px 14px -6px -6px; padding: 6px; border-radius: 27px; text-align: left; transition: opacity .15s; }
+.lh-min .circ svg { transition: transform .25s cubic-bezier(.3,1.7,.5,1); }
+.lh-min:active .circ svg { transform: translateY(3px); }
+.lh-title { display: grid; flex: 1; }
+.lh-title > span { grid-area: 1 / 1; white-space: nowrap; transition: opacity .22s ease, transform .3s cubic-bezier(.25,1,.4,1); }
+.live-head .t-dur { opacity: 0; transform: translateY(12px); }
+.live-head.scrolled .t-def { opacity: 0; transform: translateY(-12px); }
+.live-head.scrolled .t-dur { opacity: 1; transform: none; }
 .live-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: transparent; }
 .live-prog > div { height: 100%; background: var(--accent); border-radius: 0 2px 2px 0; transition: width .45s cubic-bezier(.3,1,.4,1); }
 .live-stats { margin: 6px 2px 4px; }
@@ -540,8 +554,24 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 .utabs { display: flex; gap: 4px; }
 .utabs button { position: relative; flex: 1 1 auto; padding: 10px 4px 12px; font-size: 15px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color .2s; }
 .utabs button.on { color: var(--accent); }
-.utabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 2px; background: var(--accent); animation: tabLine .28s cubic-bezier(.2,.9,.3,1); }
-@keyframes tabLine { from { transform: scaleX(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.utabs { position: relative; }
+.utabs .ut-line { top: auto; bottom: -1px; height: 3px; border-radius: 2px; box-shadow: none; pointer-events: none; }
+.tab-in.from-r { animation: tabFromR .32s cubic-bezier(.25,1,.4,1); }
+.tab-in.from-l { animation: tabFromL .32s cubic-bezier(.25,1,.4,1); }
+@keyframes tabFromR { from { transform: translateX(28px); opacity: 0; } }
+@keyframes tabFromL { from { transform: translateX(-28px); opacity: 0; } }
+
+/* Suche auf der Startseite: fährt rechts aus der Lupe heraus */
+.srch { height: 0; opacity: 0; overflow: hidden; transition: height .34s cubic-bezier(.25,1,.4,1), opacity .2s ease; }
+.srch.open { height: 58px; opacity: 1; }
+.srch-in { display: flex; align-items: center; gap: 8px; width: 100%; height: 46px; padding: 0 14px; border-radius: 23px; background: var(--surface); border: 1px solid var(--line); color: var(--muted);
+    clip-path: inset(0 52px 0 calc(100% - 98px) round 23px); transition: clip-path .4s cubic-bezier(.25,1,.4,1); }
+.srch.open .srch-in { clip-path: inset(0 0 0 0 round 23px); }
+.srch-inp { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: none; color: var(--text); font-size: 16px; }
+.srch-btn { display: inline-grid; }
+.srch-btn > span { grid-area: 1 / 1; display: grid; place-items: center; transition: transform .34s cubic-bezier(.3,1.4,.5,1), opacity .18s; }
+.srch-btn > span + span, .srch-btn.on > span:first-child { opacity: 0; transform: rotate(-90deg) scale(.5); }
+.srch-btn.on > span + span { opacity: 1; transform: none; }
 .ex-hero { position: relative; }
 .hero-cam { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; overflow: hidden; cursor: pointer; }
 .hero-cam input { position: absolute; inset: 0; opacity: 0; }
@@ -570,7 +600,6 @@ html[data-standalone][data-vshort] .app, html[data-standalone][data-vshort] .ov-
 
 /* ---------- 1.7: Training-Seite wie Hevy ---------- */
 .start-empty { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); font-size: 17px; font-weight: 600; text-align: left; }
-.start-empty:active { transform: scale(.98); }
 .rt-btn { justify-content: center; font-size: 16px; padding-top: 14px; padding-bottom: 14px; }
 .rt-start { margin-top: 12px; }
 .folder-head .tri { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid currentColor; transition: transform .2s; flex: none; }
@@ -600,7 +629,6 @@ html.pulling .dock > .restbar { position: absolute; left: 12px; right: 12px; bot
 .cloud-badge.busy { color: var(--accent); }
 .cloud-badge.busy .cb-ico { animation: cbSpin 1s linear infinite; }
 @keyframes cbSpin { to { transform: rotate(360deg); } }
-.cloud-badge:active { transform: scale(.94); }
 
 /* ---------- 1.9.0: Freunde ---------- */
 .av.friend { background: linear-gradient(135deg, #ff9f0a, #ff375f); color: #fff; }

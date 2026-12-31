@@ -1,4 +1,4 @@
-// Gym-App 1.11.6 – 31.12.2026
+// Gym-App 1.11.7 – 31.12.2026
 // Offline-Betrieb: Alle App-Dateien werden beim ersten Laden zwischengespeichert.
 // Danach startet die App komplett ohne Internet. Updates werden geladen, sobald wieder Internet da ist.
 self.importScripts('./service-worker-assets.js');
@@ -40,4 +40,4 @@ async function onFetch(event) {
     }
     return cached || fetch(event.request);
 }
-/* Manifest version: uJLFDht/ */
+/* Manifest version: 5uVc6tVe */

@@ -243,7 +243,7 @@ window.gym = (function () {
 
     // ---- Sonstiges
     let dotnetRef = null;
-    function register(ref) { dotnetRef = ref; initGestures(); initTabbar(); initLive(); setTimeout(heal, 300); setTimeout(heal, 1500); if (updatePending) notifyUpdate(); }
+    function register(ref) { dotnetRef = ref; initGestures(); initTabbar(); initLive(); initPress(); initSlide(); setTimeout(heal, 300); setTimeout(heal, 1500); if (updatePending) notifyUpdate(); }
 
     // ---- iOS-Fehler bei Home-Bildschirm-Apps (beide kosten genau die Höhe der Statusleiste):
     // 1. Kaltstart: mit height:100% bekommt die App zu wenig Höhe, darunter zeichnet WebKit nichts.
@@ -337,6 +337,91 @@ window.gym = (function () {
             label.click();
             document.head.removeChild(label);
         } catch { }
+    }
+
+    // ---- Knöpfe geben beim Antippen nach und federn zurück (überall gleich). Über die Web-Animations-API und die
+    //      Eigenschaft „scale“, damit nichts mit transform/transition der Elemente oder Blazor kollidiert.
+    function initPress() {
+        if (initPress.done || !Element.prototype.animate) return;
+        initPress.done = true;
+        const calm = matchMedia('(prefers-reduced-motion: reduce)');
+        const SPRING = 'cubic-bezier(.3,1.7,.5,1)';
+        let p = null;
+        const amount = el => {
+            if (el.classList.contains('check')) return .82;
+            return Math.min(.975, Math.max(.86, 1 - 8 / (el.offsetWidth || 1)));   // rund 8 px schmaler, egal wie groß
+        };
+        const push = () => { if (p && !p.anim) p.anim = p.el.animate([{ scale: '1' }, { scale: String(p.s) }], { duration: 130, easing: 'ease-out', fill: 'forwards' }); };
+        const release = tapped => {
+            if (!p) return;
+            const { el, s, anim, timer } = p; p = null; clearTimeout(timer);
+            if (anim) {
+                const now = getComputedStyle(el).scale; anim.cancel();
+                const from = parseFloat(now) || 1;
+                // sehr kurz gedrückt: erst noch ganz eindrücken, dann zurückfedern
+                if (tapped && from > s + .01) el.animate([{ scale: String(from), easing: 'ease-out' }, { scale: String(s), offset: .28, easing: SPRING }, { scale: '1' }], { duration: 330 });
+                else el.animate([{ scale: String(from) }, { scale: '1' }], { duration: 280, easing: SPRING });
+            } else if (tapped) el.animate([{ scale: '1', easing: 'ease-out' }, { scale: String(s), offset: .3, easing: SPRING }, { scale: '1' }], { duration: 340 });
+        };
+        document.addEventListener('pointerdown', e => {
+            release(false);
+            if (calm.matches || !e.isPrimary || e.button > 0 || !e.target.closest) return;
+            const el = e.target.closest('button, a.btn, label.btn');
+            if (!el || el.disabled || el.closest('.tabbar, .story, .swipe-del') || el.offsetHeight > 320) return;
+            // .press-in: nur der Inhalt wird kleiner, die Tippfläche bleibt (sonst rutscht der Rand unter dem Finger weg)
+            p = { el: el.querySelector(':scope > .press-in') || el, s: amount(el), x: e.clientX, y: e.clientY, anim: null, timer: 0 };
+            p.timer = setTimeout(push, 55);   // kurz warten: könnte ein Scrollen werden
+        }, true);
+        document.addEventListener('pointermove', e => { if (p && (Math.abs(e.clientX - p.x) > 10 || Math.abs(e.clientY - p.y) > 10)) release(false); }, { capture: true, passive: true });
+        document.addEventListener('pointerup', () => release(true), true);
+        document.addEventListener('pointercancel', () => release(false), true);
+    }
+
+    // ---- Fenster (Menüs, Dialoge): gedrückt halten und über die Knöpfe wischen – der unter dem Finger leuchtet,
+    //      Loslassen wählt ihn, woanders loslassen wählt nichts. In scrollbaren Fenstern erst nach kurzem Halten.
+    function initSlide() {
+        if (initSlide.done) return;
+        initSlide.done = true;
+        let st = null;
+        const buttonAt = (box, el) => { const b = el && el.closest ? el.closest('button') : null; return b && box.contains(b) && !b.disabled ? b : null; };
+        const heat = b => {
+            if (st.hot === b) return;
+            if (st.hot) delete st.hot.dataset.hot;
+            st.hot = b; if (b) b.dataset.hot = '';
+        };
+        const drop = () => { if (!st) return; clearTimeout(st.timer); heat(null); st = null; };
+        const cool = b => setTimeout(() => { delete b.dataset.hot; }, 280);   // beim Schließen noch sichtbar
+        document.addEventListener('touchstart', e => {
+            drop();
+            if (e.touches.length !== 1 || !e.target.closest) return;
+            const box = e.target.closest('.sheet-panel, .dialog');
+            if (!box || box.closest('.closing') || e.target.closest('input, textarea, select, label, .seg, .chips, .chart, .pk')) return;
+            const t = e.touches[0];
+            if (box.classList.contains('sheet-panel') && t.clientY - box.getBoundingClientRect().top < 38) return;   // Griff: Fenster wegziehen
+            let scrolls = false;
+            for (let n = e.target; n && n !== box.parentElement; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) scrolls = true;
+            const first = buttonAt(box, e.target);
+            st = { box, x0: t.clientX, y0: t.clientY, on: !scrolls, moved: false, hot: null, first, timer: 0 };
+            if (st.on) heat(first);
+            else st.timer = setTimeout(() => { if (st) { st.on = true; heat(st.first); } }, 220);
+        }, { capture: true, passive: true });
+        document.addEventListener('touchmove', e => {
+            if (!st) return;
+            const t = e.touches[0], far = Math.abs(t.clientX - st.x0) > 10 || Math.abs(t.clientY - st.y0) > 10;
+            if (!st.on) { if (far) drop(); return; }                          // normales Scrollen
+            if (e.cancelable) e.preventDefault();
+            if (far) st.moved = true;
+            if (st.moved) heat(buttonAt(st.box, document.elementFromPoint(t.clientX, t.clientY)));
+        }, { capture: true, passive: false });
+        document.addEventListener('touchend', e => {
+            if (!st) return;
+            clearTimeout(st.timer);
+            if (!st.moved) { heat(st.first); if (st.hot) cool(st.hot); st = null; return; }   // normales Tippen: der Klick kommt vom Browser
+            if (e.cancelable) e.preventDefault();
+            const b = st.hot; st = null;
+            if (b) { cool(b); b.click(); }
+        }, { capture: true, passive: false });
+        document.addEventListener('touchcancel', drop, true);
     }
 
     // ---- Training: Satz abhaken vibriert, Feld antippen markiert den Inhalt (Tippen ersetzt die Zahl),
