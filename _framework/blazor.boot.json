@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "GymApp.Web",
   "resources": {
-    "hash": "sha256-/M0x3IeqwVwxqy6iK8XaQkEn5LS34g6uLyWrg2aVAYY=",
+    "hash": "sha256-iuOtEGKJ+nX6sFIfdTk4MRh7ZR0KfL8I0NFSnpa+MoA=",
     "jsModuleNative": {
       "dotnet.native.8.0.34.cism9v9sh3.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
@@ -15,8 +15,8 @@
       "icudt.dat": "sha256-tO5O5YzMTVSaKBboxAqezOQL9ewmupzV2JrB5Rkc8a4="
     },
     "assembly": {
-      "GymApp.Core.wasm": "sha256-ni4PbnfrS9e5L2TPoU7t9tJy7GpszwK50u395tgGkKw=",
-      "GymApp.Web.wasm": "sha256-9IgiwvSI2Klg6UkO34ZUXWkla5QJaZp2wWaFwHQwnME=",
+      "GymApp.Core.wasm": "sha256-NTmtox/yakFvcohrZP7FdLsUuI+0lfHS5Bi5pfuSAtA=",
+      "GymApp.Web.wasm": "sha256-so5Q2o9vZtpAYCzPmbpdyLAtMTzD3/O+jkqE8PWOofE=",
       "Microsoft.AspNetCore.Components.wasm": "sha256-Vic65foxDIglyh24ytLiV2M7gwPW4bObcJrWnDa+dZA=",
       "Microsoft.AspNetCore.Components.Web.wasm": "sha256-Sq5X+TzPjHeOrjnbYNzuGFNJ7N9MNodP967868f7RjQ=",
       "Microsoft.AspNetCore.Components.WebAssembly.wasm": "sha256-pd6/Lab1xOxLQQWO4updpXqTd+e186uCNMy3S3wIcs8=",
@@ -35,7 +35,7 @@
       "System.Collections.wasm": "sha256-1Wc4BZD6gBxdOxS3J33Z9ijYjjO5SVmJFbP2LWHjVys=",
       "System.ComponentModel.wasm": "sha256-ZB4bImKkC9sEoRj/GiMH3Ha2qf3wrvv1mWoU74SO1kw=",
       "System.Console.wasm": "sha256-167AB9dzi/yec1AzShxDnVd9qN3JBvlkrt6K33gGf+s=",
-      "System.Linq.wasm": "sha256-KOA9lTk/Edj4FgkQSnTQd4CL9gJz/QJUdiMiHwUagPY=",
+      "System.Linq.wasm": "sha256-KmWW/Zfx13BeA8BD3LiVSHIFDcKHW+GWpz+8w052Nqc=",
       "System.Memory.wasm": "sha256-92aWAkGnr4nRopo5/HLitwH+n7zEseZH+Rx6jp7XED0=",
       "System.Private.CoreLib.wasm": "sha256-6EEYFr33JDjlXoDdsGPJcbO4SsiByij0Y98clCOGms4=",
       "System.Private.Uri.wasm": "sha256-UJta+xQYPVHMVevmanxgSPsJBeecEr8v5m9t0MCl4bo=",

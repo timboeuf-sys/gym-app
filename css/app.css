@@ -150,6 +150,7 @@ a { color: var(--accent); }
 .seg button.on { color: var(--on-accent); }
 .seg-pill { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 8px; background: var(--accent); z-index: 0; opacity: 0;
     box-shadow: 0 2px 8px rgba(59,130,246,.35); transition: transform .42s cubic-bezier(.3,1.25,.45,1), width .42s cubic-bezier(.3,1.25,.45,1); }
+.seg button:first-of-type:nth-last-of-type(n+5), .seg button:first-of-type:nth-last-of-type(n+5) ~ button { padding-left: 6px; padding-right: 6px; }
 .seg.inline { display: inline-flex; }
 .seg.inline button { flex: 0 0 auto; }
 
@@ -295,6 +296,7 @@ select.inp { background-image: linear-gradient(45deg, transparent 50%, var(--mut
 .chart-head .ch-c { white-space: nowrap; }
 .chart-head .ch-v { font-size: 19px; font-weight: 800; letter-spacing: -.2px; font-variant-numeric: tabular-nums; }
 .chart-head .ch-c { color: var(--muted); font-size: 15px; margin-left: 4px; }
+.year-sum { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
 .range-btn { color: var(--accent); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; padding: 4px 0 4px 6px; }
 .chips.solid .chip { border-color: transparent; background: var(--surface2); color: var(--text); transition: background .2s, color .2s; }
 .chips.solid .chip.on { background: var(--accent); color: #fff; }
